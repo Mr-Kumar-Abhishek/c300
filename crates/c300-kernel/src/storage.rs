@@ -112,7 +112,7 @@ impl<const N: usize> FixedStr<N> {
 }
 
 /// Phonebook contact entry.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Contact {
     /// Contact display name (up to 16 bytes).
     pub name: FixedStr<16>,
@@ -120,16 +120,6 @@ pub struct Contact {
     pub number: FixedStr<20>,
     /// Optional speed-dial slot (`1..=9`, `0` = none).
     pub speed_dial: u8,
-}
-
-impl Default for Contact {
-    fn default() -> Self {
-        Self {
-            name: FixedStr::new(),
-            number: FixedStr::new(),
-            speed_dial: 0,
-        }
-    }
 }
 
 /// SMS folder.

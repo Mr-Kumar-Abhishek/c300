@@ -15,7 +15,13 @@ impl RingStylesApp {
     /// Handles keypad input. Returns `true` to exit back to Main Menu.
     pub fn handle_key<H: HardwarePlatform>(&mut self, kernel: &mut Kernel<H>, key: Key) -> bool {
         match key {
-            Key::Up => self.selected = if self.selected == 0 { 4 } else { self.selected - 1 },
+            Key::Up => {
+                self.selected = if self.selected == 0 {
+                    4
+                } else {
+                    self.selected - 1
+                }
+            }
             Key::Down => self.selected = (self.selected + 1) % 5,
             Key::SoftLeft | Key::Menu => {
                 let style = RingStyle::ALL[self.selected];

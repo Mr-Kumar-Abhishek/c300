@@ -35,7 +35,13 @@ impl WapApp {
             return false;
         }
         match key {
-            Key::Up => self.selected = if self.selected == 0 { 2 } else { self.selected - 1 },
+            Key::Up => {
+                self.selected = if self.selected == 0 {
+                    2
+                } else {
+                    self.selected - 1
+                }
+            }
             Key::Down => self.selected = (self.selected + 1) % 3,
             Key::SoftLeft | Key::Menu => self.viewing = true,
             Key::SoftRight | Key::End => return true,

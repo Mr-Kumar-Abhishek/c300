@@ -52,7 +52,13 @@ impl MessagesApp {
     pub fn handle_key<H: HardwarePlatform>(&mut self, kernel: &mut Kernel<H>, key: Key) -> bool {
         match self.view {
             MessagesView::Menu => match key {
-                Key::Up => self.selected = if self.selected == 0 { 3 } else { self.selected - 1 },
+                Key::Up => {
+                    self.selected = if self.selected == 0 {
+                        3
+                    } else {
+                        self.selected - 1
+                    }
+                }
                 Key::Down => self.selected = (self.selected + 1) % 4,
                 Key::SoftLeft | Key::Menu => match self.selected {
                     0 => {
@@ -153,7 +159,13 @@ impl MessagesApp {
                 }
             },
             MessagesView::QuickNotes => match key {
-                Key::Up => self.selected = if self.selected == 0 { 4 } else { self.selected - 1 },
+                Key::Up => {
+                    self.selected = if self.selected == 0 {
+                        4
+                    } else {
+                        self.selected - 1
+                    }
+                }
                 Key::Down => self.selected = (self.selected + 1) % 5,
                 Key::SoftLeft | Key::Menu => {
                     let note = kernel.store.quick_notes()[self.selected];

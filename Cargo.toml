@@ -16,7 +16,6 @@ rust-version = "1.85"
 license = "GPL-2.0-only"
 authors = ["Abhishek Kumar <mr.kumar.abhishek@outlook.in>"]
 repository = "https://github.com/Mr-Kumar-Abhishek/c300"
-description = "Rust no_std OS and simulator for the Motorola C300 GSM phone (ManualsLib #354781)"
 
 [workspace.dependencies]
 c300-hal = { path = "crates/c300-hal" }

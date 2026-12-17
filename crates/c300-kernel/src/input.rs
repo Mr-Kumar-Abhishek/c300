@@ -39,13 +39,13 @@ impl InputMode {
 
 /// Compact built-in iTAP dictionary of common SMS words.
 const ITAP_WORDS: &[&str] = &[
-    "a", "am", "and", "are", "at", "back", "be", "busy", "call", "can", "come", "day", "do", "fine",
-    "for", "free", "from", "get", "go", "good", "have", "hello", "here", "hey", "hi", "home",
-    "how", "i", "in", "is", "it", "later", "like", "love", "me", "meet", "moto", "my", "need",
-    "no", "not", "now", "ok", "on", "one", "or", "out", "please", "see", "send", "soon", "sorry",
-    "talk", "text", "thanks", "that", "the", "there", "this", "time", "to", "today", "tomorrow",
-    "up", "wait", "want", "way", "we", "what", "when", "where", "who", "why", "will", "with",
-    "work", "yes", "you", "your",
+    "a", "am", "and", "are", "at", "back", "be", "busy", "call", "can", "come", "day", "do",
+    "fine", "for", "free", "from", "get", "go", "good", "have", "hello", "here", "hey", "hi",
+    "home", "how", "i", "in", "is", "it", "later", "like", "love", "me", "meet", "moto", "my",
+    "need", "no", "not", "now", "ok", "on", "one", "or", "out", "please", "see", "send", "soon",
+    "sorry", "talk", "text", "thanks", "that", "the", "there", "this", "time", "to", "today",
+    "tomorrow", "up", "wait", "want", "way", "we", "what", "when", "where", "who", "why", "will",
+    "with", "work", "yes", "you", "your",
 ];
 
 /// Text editor state supporting Multi-tap, iTAP, and Numeric modes.
