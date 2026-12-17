@@ -3,7 +3,9 @@
 use std::io::{self, BufRead, Write};
 
 use c300_apps::C300Os;
-use c300_hal::{Framebuffer, HardwarePlatform, Key, KeyEvent, LCD_HEIGHT, LCD_WIDTH, VirtualHardware};
+use c300_hal::{
+    Framebuffer, HardwarePlatform, Key, KeyEvent, LCD_HEIGHT, LCD_WIDTH, VirtualHardware,
+};
 
 fn render_lcd_to_string(fb: &Framebuffer) -> String {
     let mut out = String::new();

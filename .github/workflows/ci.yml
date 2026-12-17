@@ -18,3 +18,17 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       - run: cargo run -p c300-sim -- --demo
+
+  arm7tdmi-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src, clippy
+      - name: Build no_std OS for Motorola C300 ARM7TDMI (ARMv4T)
+        run: cargo build --release -Z build-std=core --target armv4t-none-eabi -p c300-hal -p c300-kernel -p c300-ui -p c300-apps
+      - name: Build no_std OS for Motorola C300 ARM7TDMI (Thumbv4T)
+        run: cargo build --release -Z build-std=core --target thumbv4t-none-eabi -p c300-hal -p c300-kernel -p c300-ui -p c300-apps
+      - name: Clippy check on armv4t-none-eabi
+        run: cargo clippy -Z build-std=core --target armv4t-none-eabi -p c300-hal -p c300-kernel -p c300-ui -p c300-apps -- -D warnings

@@ -150,7 +150,9 @@ impl<H: HardwarePlatform> Kernel<H> {
         if ev.key == Key::End && self.hw.gsm().call_state != CallState::Idle {
             let num = FixedStr::<20>::from_str_trunc(self.hw.gsm().active_number());
             let dur = match self.hw.gsm().call_state {
-                CallState::Connected { duration_secs } => duration_secs.min(u32::from(u16::MAX)) as u16,
+                CallState::Connected { duration_secs } => {
+                    duration_secs.min(u32::from(u16::MAX)) as u16
+                }
                 _ => 0,
             };
             self.hw.gsm_mut().hangup();

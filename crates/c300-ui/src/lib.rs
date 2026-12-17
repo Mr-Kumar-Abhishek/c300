@@ -132,7 +132,14 @@ mod tests {
     #[test]
     fn menu_list_renders_without_panic() {
         let mut fb = Framebuffer::new();
-        draw_status_bar(&mut fb, 4, BatteryState::default(), RingStyle::Loud, 1, false);
+        draw_status_bar(
+            &mut fb,
+            4,
+            BatteryState::default(),
+            RingStyle::Loud,
+            1,
+            false,
+        );
         draw_header(&mut fb, "Main Menu");
         draw_menu_list(&mut fb, &["Phonebook", "Messages", "Recent Calls"], 1);
         draw_soft_keys(&mut fb, "Select", "Menu", "Back");

@@ -6,6 +6,7 @@ A `#![no_std]` Rust operating system and interactive terminal/WebAssembly simula
 
 ## Motorola C300 Hardware & Feature Targets
 
+- **CPU Architecture:** **ARM7TDMI** (32-bit ARMv4T / 16-bit Thumbv4T core, Motorola Neptune GSM baseband)
 - **Display:** 98×64 1-bit monochrome graphic LCD (`784`-byte framebuffer + 5×7 bitmap font)
 - **Memory & Storage:** Zero-heap `#![no_std]` fixed-capacity NV storage (100-entry Phonebook, SMS Inbox/Outbox, Recent Calls, Quick Notes)
 - **Text Entry:** Multi-tap (`abc`) and Motorola **iTAP** predictive text engine
@@ -29,6 +30,13 @@ A `#![no_std]` Rust operating system and interactive terminal/WebAssembly simula
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo run -p c300-sim -- --demo
+```
+
+For bare-metal Motorola C300 **ARM7TDMI** (`armv4t-none-eabi` / `thumbv4t-none-eabi`) `#![no_std]` builds (requires nightly + `rust-src`):
+
+```sh
+cargo +nightly build --release -Z build-std=core --target armv4t-none-eabi -p c300-hal -p c300-kernel -p c300-ui -p c300-apps
+cargo +nightly build --release -Z build-std=core --target thumbv4t-none-eabi -p c300-hal -p c300-kernel -p c300-ui -p c300-apps
 ```
 
 For interactive mode:
