@@ -9,6 +9,61 @@
 <body>
   <main class="layout">
     <section class="handset" aria-label="Motorola C300 Handset">
+      <svg class="shell-svg" viewBox="0 0 360 680" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="c300-chassis" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4a586b" />
+            <stop offset="48%" stop-color="#2b3440" />
+            <stop offset="100%" stop-color="#1b222c" />
+          </linearGradient>
+          <linearGradient id="c300-face" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#344050" />
+            <stop offset="100%" stop-color="#232b36" />
+          </linearGradient>
+          <linearGradient id="c300-bevel" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.28)" />
+            <stop offset="50%" stop-color="rgba(255,255,255,0.08)" />
+            <stop offset="100%" stop-color="rgba(0,0,0,0.45)" />
+          </linearGradient>
+        </defs>
+        <!-- Outer figure-8 / hourglass chassis -->
+        <path
+          d="M 180 8
+             C 288 8, 348 56, 348 164
+             C 348 244, 326 296, 326 346
+             C 326 394, 346 446, 346 524
+             C 346 626, 288 672, 180 672
+             C 72 672, 14 626, 14 524
+             C 14 446, 34 394, 34 346
+             C 34 296, 12 244, 12 164
+             C 12 56, 72 8, 180 8 Z"
+          fill="url(#c300-chassis)"
+          stroke="url(#c300-bevel)"
+          stroke-width="2.5"
+        />
+        <!-- Inner contoured faceplate -->
+        <path
+          d="M 180 20
+             C 278 20, 336 65, 336 168
+             C 336 242, 315 294, 315 346
+             C 315 396, 335 448, 335 522
+             C 335 616, 278 660, 180 660
+             C 82 660, 25 616, 25 522
+             C 25 448, 45 396, 45 346
+             C 45 294, 24 242, 24 168
+             C 24 65, 82 20, 180 20 Z"
+          fill="url(#c300-face)"
+          stroke="rgba(255,255,255,0.12)"
+          stroke-width="1.5"
+        />
+        <!-- Curved waist divider between upper LCD lobe and lower keypad lobe -->
+        <path
+          d="M 46 346 Q 180 374 314 346"
+          fill="none"
+          stroke="rgba(88, 166, 255, 0.22)"
+          stroke-width="1.5"
+        />
+      </svg>
       <div class="earpiece"></div>
       <div class="brand">MOTOROLA</div>
 
