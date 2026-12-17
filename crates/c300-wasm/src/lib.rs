@@ -1,6 +1,6 @@
-//! `#![no_std]` WebAssembly C-ABI bindings for the Motorola C300 Rust OS.
+//! `#![cfg_attr(target_arch = "wasm32", no_std)]` WebAssembly C-ABI bindings for the Motorola C300 Rust OS.
 
-#![no_std]
+#![cfg_attr(target_arch = "wasm32", no_std)]
 
 use core::cell::UnsafeCell;
 
