@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Motorola C300 — COCOMO II.2000 Progress &amp; Cost Report</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1419;
+      --card: #161d26;
+      --border: #263242;
+      --text: #e6edf3;
+      --muted: #9aa6b2;
+      --accent: #58a6ff;
+      --green: #7ee787;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #18222f, var(--bg));
+      color: var(--text);
+      padding: 2rem 1.25rem 3rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+    }
+    h1 { margin: 0; font-size: 1.6rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin: 0.25rem 0 0; }
+    .nav { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .nav a {
+      color: var(--accent); text-decoration: none; font-size: 0.86rem;
+      border: 1px solid var(--border); padding: 0.4rem 0.75rem; border-radius: 8px;
+    }
+    .nav a:hover { background: #1c2633; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem; margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.1rem;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; color: var(--green); }
+    .kpi-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+    @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 0.8rem; font-size: 1.08rem; color: #cfd8e3; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.48rem 0.55rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar-wrap { background: #0d1218; border-radius: 999px; height: 8px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { background: linear-gradient(90deg, var(--accent), var(--green)); height: 100%; }
+    .controls { display: grid; gap: 0.85rem; }
+    label { display: flex; justify-content: space-between; font-size: 0.86rem; color: var(--muted); }
+    input[type="range"], select, input[type="number"] {
+      width: 100%; margin-top: 0.25rem; background: #0f1419; color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.5rem;
+    }
+    .badge {
+      display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px;
+      background: #1a2d1e; color: var(--green); font-size: 0.76rem; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Motorola C300 Rust OS — COCOMO II.2000 Report</h1>
+        <p class="sub">Snapshot <code>main @ 92f569e</code> · 6/6 Milestones Complete · 10/10 Tests Passing</p>
+      </div>
+      <nav class="nav">
+        <a href="index.html">C300 Emulator</a>
+        <a href="COCOMO-2000-REPORT.md">Markdown Report</a>
+        <a href="api/c300_apps/index.html">Rust API Docs</a>
+        <a href="https://github.com/Mr-Kumar-Abhishek/c300" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </header>
+
+    <section class="kpis">
+      <div class="card">
+        <div class="kpi-label">Executable Size</div>
+        <div class="kpi-val" id="kpi-ksloc">3.499 KSLOC</div>
+        <div class="kpi-note" id="kpi-sloc-note">3,499 SLOC across 23 files</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">COCOMO II Effort</div>
+        <div class="kpi-val" id="kpi-effort">3.32 PM</div>
+        <div class="kpi-note" id="kpi-nom-note">Nominal: 11.66 PM</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Schedule</div>
+        <div class="kpi-val" id="kpi-sched">5.28 mo</div>
+        <div class="kpi-note" id="kpi-staff-note">0.63 avg FTE</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Estimated Cost</div>
+        <div class="kpi-val" id="kpi-cost">$33,218</div>
+        <div class="kpi-note" id="kpi-prod-note">1,053.3 SLOC/PM</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Interactive COCOMO II.2000 Calculator</h2>
+        <div class="controls">
+          <div>
+            <label for="scope"><span>Codebase Scope</span><span id="scope-val">3.499 KSLOC</span></label>
+            <select id="scope">
+              <option value="3.499">Primary Codebase (3.499 KSLOC — Rust + Web)</option>
+              <option value="3.689">Full Engineering (3.689 KSLOC — + TOML + CI YAML)</option>
+            </select>
+          </div>
+          <div>
+            <label for="sf"><span>Scale Factor Sum (&Sigma;SF)</span><span id="sf-val">11.70 (B = 1.0270)</span></label>
+            <input id="sf" type="range" min="6" max="25" step="0.1" value="11.70" />
+          </div>
+          <div>
+            <label for="eaf"><span>Effort Adjustment Factor (EAF)</span><span id="eaf-val">0.3122</span></label>
+            <input id="eaf" type="range" min="0.20" max="1.50" step="0.005" value="0.3122" />
+          </div>
+          <div>
+            <label for="salary"><span>Annual Loaded Rate (USD / yr)</span><span id="salary-val">$120,000</span></label>
+            <input id="salary" type="number" min="20000" max="400000" step="5000" value="120000" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Per-Component SLOC &amp; Effort Share</h2>
+        <div id="components"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Total Project Progress (Milestones M1–M6)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Milestone</th>
+            <th>Deliverable</th>
+            <th>Verification</th>
+            <th class="num">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>M1 — <code>c300-hal</code></td><td>98×64 FB, 5×7 font, keypad, GSM 900/1800, i-Melody, RTC, battery</td><td>3 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
+          <tr><td>M2 — <code>c300-kernel</code></td><td>Power/keylock, zero-heap NV store (100 contacts), Multi-tap &amp; iTAP</td><td>3 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
+          <tr><td>M3 — <code>c300-ui</code> &amp; <code>c300-apps</code></td><td>Phonebook, Calls, Messages, Ring Styles, Games, Tools, WAP, Settings</td><td>2 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
+          <tr><td>M4 — <code>c300-sim</code></td><td>Terminal LCD simulator (<code>--demo</code> + interactive mode)</td><td>1 unit test + demo</td><td class="num"><span class="badge">100%</span></td></tr>
+          <tr><td>M5 — <code>c300-wasm</code> &amp; <code>gh-pages</code></td><td>Figure-8 Motorola C300 WASM emulator &amp; 3× LCD</td><td>1 unit test + Chromium</td><td class="num"><span class="badge">100%</span></td></tr>
+          <tr><td>M6 — ARM7TDMI CI &amp; COCOMO</td><td><code>armv4t-none-eabi</code> &amp; <code>thumbv4t-none-eabi</code> CI + COCOMO II.2000</td><td>GitHub Actions green</td><td class="num"><span class="badge">100%</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <script src="cocomo.js"></script>
+</body>
+</html>

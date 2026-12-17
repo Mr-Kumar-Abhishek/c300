@@ -30,11 +30,14 @@ jobs:
           rm -rf site
           mkdir -p site/pkg site/api
           cp -r web/* site/
+          cp docs/COCOMO-2000-REPORT.md site/COCOMO-2000-REPORT.md
           cp LICENSE site/LICENSE
           cp target/wasm32-unknown-unknown/release/c300_wasm.wasm site/pkg/c300_wasm.wasm
           cp -r target/doc/* site/api/
           touch site/.nojekyll
           test -s site/index.html
+          test -s site/cocomo.html
+          test -s site/COCOMO-2000-REPORT.md
           test -s site/pkg/c300_wasm.wasm
       - name: Deploy site to gh-pages branch
         shell: bash

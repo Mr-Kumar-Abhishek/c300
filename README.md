@@ -3,6 +3,7 @@
 A `#![no_std]` Rust operating system and interactive terminal/WebAssembly simulator modeled after the **Motorola C300** classic GSM candybar phone ([ManualsLib #354781](https://www.manualslib.com/manual/354781/Motorola-C300.html)).
 
 - **Live Web Emulator (GitHub Pages):** https://mr-kumar-abhishek.github.io/c300/
+- **COCOMO II.2000 Progress Report:** [docs/COCOMO-2000-REPORT.md](docs/COCOMO-2000-REPORT.md) · [Interactive Dashboard](https://mr-kumar-abhishek.github.io/c300/cocomo.html)
 
 ## Motorola C300 Hardware & Feature Targets
 
