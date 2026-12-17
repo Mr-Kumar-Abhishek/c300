@@ -1,0 +1,15 @@
+[package]
+name = "c300-kernel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "no_std microkernel, fixed-capacity NV storage, and iTAP/multi-tap input for Motorola C300"
+
+[dependencies]
+c300-hal.workspace = true
+
+[lints]
+workspace = true

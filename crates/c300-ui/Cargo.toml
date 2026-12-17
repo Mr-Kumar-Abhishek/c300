@@ -1,0 +1,15 @@
+[package]
+name = "c300-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "no_std 98x64 monochrome UI toolkit for the Motorola C300"
+
+[dependencies]
+c300-hal.workspace = true
+
+[lints]
+workspace = true

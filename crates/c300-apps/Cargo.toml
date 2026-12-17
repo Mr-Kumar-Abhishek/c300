@@ -1,0 +1,17 @@
+[package]
+name = "c300-apps"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "no_std built-in Motorola C300 applications (Phonebook, Messages, Calls, Ring Styles, Games, Tools, WAP, Settings)"
+
+[dependencies]
+c300-hal.workspace = true
+c300-kernel.workspace = true
+c300-ui.workspace = true
+
+[lints]
+workspace = true

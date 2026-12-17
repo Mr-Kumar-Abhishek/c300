@@ -1,0 +1,12 @@
+[package]
+name = "c300-hal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "no_std Hardware Abstraction Layer for the Motorola C300 (98x64 LCD, keypad, GSM, i-Melody)"
+
+[lints]
+workspace = true

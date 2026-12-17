@@ -1,0 +1,44 @@
+# Motorola C300 Rust OS (`c300`)
+
+A `#![no_std]` Rust operating system and interactive terminal simulator modeled after the **Motorola C300** classic GSM candybar phone ([ManualsLib #354781](https://www.manualslib.com/manual/354781/Motorola-C300.html)).
+
+## Motorola C300 Hardware & Feature Targets
+
+- **Display:** 98×64 1-bit monochrome graphic LCD (`784`-byte framebuffer + 5×7 bitmap font)
+- **Memory & Storage:** Zero-heap `#![no_std]` fixed-capacity NV storage (100-entry Phonebook, SMS Inbox/Outbox, Recent Calls, Quick Notes)
+- **Text Entry:** Multi-tap (`abc`) and Motorola **iTAP** predictive text engine
+- **Radio & Battery:** Dual-band GSM 900/1800 state machine, Mini-SIM status, 600 mAh Li-Ion battery model
+- **Audio & Alerts:** Ring Styles (`Loud`, `Soft`, `Vibrate`, `Vibe & Ring`, `Silent`), VibraCall, and i-Melody parser
+- **Built-in Apps:** Phonebook, Recent Calls, Messages, Ring Styles, Games (*Numbers* & *Answer*), Tools (Calculator, Alarm, Date & Time), WAP 2.0 microbrowser, Settings
+
+## Workspace Crates
+
+| Crate | `no_std` | Purpose |
+| :--- | :---: | :--- |
+| `c300-hal` | Yes | 98×64 framebuffer, 5×7 font, keypad, GSM modem, i-Melody & VibraCall HAL |
+| `c300-kernel` | Yes | Cooperative kernel, power/lock states, fixed-capacity NV storage, iTAP/multi-tap input |
+| `c300-ui` | Yes | Status bar, soft-key bar, scrollable menus, dialogs |
+| `c300-apps` | Yes | All 8 Motorola C300 applications and top-level `C300Os` state machine |
+| `c300-sim` | Host (`std`) | Terminal LCD simulator (`--demo` and interactive modes) |
+
+## Build, Test & Run
+
+```sh
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo run -p c300-sim -- --demo
+```
+
+For interactive mode:
+
+```sh
+cargo run -p c300-sim
+```
+
+Controls: `m` = Menu, `q` = Soft Left, `e` = Soft Right, `w/s/a/d` = Up/Down/Left/Right, `c` = Call, `x` = End, `b` = Clear, `0-9`, `*`, `#`, `!` = quit.
+
+## License
+
+Licensed under **GNU General Public License v2.0** (`GPL-2.0-only`). See [LICENSE](LICENSE).
+
+Author: **Abhishek Kumar** (`mr.kumar.abhishek@outlook.in`)
