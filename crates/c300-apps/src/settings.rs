@@ -5,9 +5,10 @@ use c300_kernel::{FixedStr, Kernel, PowerState};
 use c300_ui::{draw_header, draw_menu_list, draw_soft_keys};
 
 /// Settings sub-screens.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum SettingsView {
     /// Settings menu.
+    #[default]
     Menu,
     /// Phone hardware & OS status.
     PhoneStatus,
@@ -20,12 +21,6 @@ pub struct SettingsApp {
     pub view: SettingsView,
     /// Selected menu item.
     pub selected: usize,
-}
-
-impl Default for SettingsView {
-    fn default() -> Self {
-        Self::Menu
-    }
 }
 
 impl SettingsApp {
