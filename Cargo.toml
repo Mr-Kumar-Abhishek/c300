@@ -6,6 +6,7 @@ members = [
     "crates/c300-ui",
     "crates/c300-apps",
     "crates/c300-sim",
+    "crates/c300-wasm",
 ]
 
 [workspace.package]

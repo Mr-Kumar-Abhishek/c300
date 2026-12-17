@@ -37,3 +37,11 @@ version = "0.1.0"
 dependencies = [
  "c300-hal",
 ]
+
+[[package]]
+name = "c300-wasm"
+version = "0.1.0"
+dependencies = [
+ "c300-apps",
+ "c300-hal",
+]

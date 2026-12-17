@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Motorola C300 — Rust no_std OS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="layout">
+    <section class="handset" aria-label="Motorola C300 Handset">
+      <div class="earpiece"></div>
+      <div class="brand">MOTOROLA</div>
+
+      <div class="bezel">
+        <canvas id="lcd" width="294" height="192" aria-label="98x64 Monochrome LCD"></canvas>
+      </div>
+      <div class="model">C300</div>
+
+      <div class="soft-row">
+        <button class="key soft" data-key="13" title="Soft Left (Q)">—</button>
+        <button class="key menu" data-key="12" title="Menu (M)">MENU</button>
+        <button class="key soft" data-key="14" title="Soft Right (E)">—</button>
+      </div>
+
+      <div class="nav-row">
+        <button class="key call" data-key="19" title="Call (C)">CALL</button>
+        <div class="dpad">
+          <button class="key nav up" data-key="15" title="Up (W / ArrowUp)">▲</button>
+          <button class="key nav left" data-key="17" title="Left (A / ArrowLeft)">◀</button>
+          <button class="key nav clear" data-key="21" title="Clear (Backspace)">C</button>
+          <button class="key nav right" data-key="18" title="Right (D / ArrowRight)">▶</button>
+          <button class="key nav down" data-key="16" title="Down (S / ArrowDown)">▼</button>
+        </div>
+        <button class="key end" data-key="20" title="End / Power (X)">END</button>
+      </div>
+
+      <div class="dialpad">
+        <button class="key num" data-key="1">1<span>.,?</span></button>
+        <button class="key num" data-key="2">2<span>ABC</span></button>
+        <button class="key num" data-key="3">3<span>DEF</span></button>
+        <button class="key num" data-key="4">4<span>GHI</span></button>
+        <button class="key num" data-key="5">5<span>JKL</span></button>
+        <button class="key num" data-key="6">6<span>MNO</span></button>
+        <button class="key num" data-key="7">7<span>PQRS</span></button>
+        <button class="key num" data-key="8">8<span>TUV</span></button>
+        <button class="key num" data-key="9">9<span>WXYZ</span></button>
+        <button class="key num" data-key="10">*<span>+</span></button>
+        <button class="key num" data-key="0">0<span>␣</span></button>
+        <button class="key num" data-key="11">#<span>⇧</span></button>
+      </div>
+    </section>
+
+    <aside class="info">
+      <h1>Motorola C300 Rust OS</h1>
+      <p id="status" class="status">Initializing…</p>
+      <p>
+        A <code>#![no_std]</code> Rust operating system modeled after the
+        <strong>Motorola C300</strong> (98×64 monochrome LCD, 128 KB memory,
+        100-entry Phonebook, iTAP predictive text, Ring Styles &amp; i-Melody,
+        <em>Numbers</em> &amp; <em>Answer</em> games, Calculator, WAP 2.0).
+      </p>
+      <h2>Keyboard Controls</h2>
+      <ul>
+        <li><code>M</code> / <code>Enter</code> — Menu</li>
+        <li><code>Q</code> / <code>E</code> — Soft Left / Soft Right</li>
+        <li><code>W A S D</code> or Arrow keys — Navigate</li>
+        <li><code>0–9</code>, <code>*</code>, <code>#</code> — Keypad &amp; iTAP</li>
+        <li><code>C</code> — Call · <code>X</code> — End · <code>Backspace</code> — Clear</li>
+      </ul>
+      <div class="links">
+        <a href="api/c300_apps/index.html">Rust API Docs</a>
+        <a href="https://github.com/Mr-Kumar-Abhishek/c300" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.manualslib.com/manual/354781/Motorola-C300.html" target="_blank" rel="noopener">C300 Manual</a>
+        <a href="LICENSE">GPL-2.0 License</a>
+      </div>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

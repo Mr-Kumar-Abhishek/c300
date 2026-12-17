@@ -1,6 +1,8 @@
 # Motorola C300 Rust OS (`c300`)
 
-A `#![no_std]` Rust operating system and interactive terminal simulator modeled after the **Motorola C300** classic GSM candybar phone ([ManualsLib #354781](https://www.manualslib.com/manual/354781/Motorola-C300.html)).
+A `#![no_std]` Rust operating system and interactive terminal/WebAssembly simulator modeled after the **Motorola C300** classic GSM candybar phone ([ManualsLib #354781](https://www.manualslib.com/manual/354781/Motorola-C300.html)).
+
+- **Live Web Emulator (GitHub Pages):** https://mr-kumar-abhishek.github.io/c300/
 
 ## Motorola C300 Hardware & Feature Targets
 

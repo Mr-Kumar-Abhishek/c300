@@ -1,0 +1,51 @@
+name: C300 GitHub Pages (WASM)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "gh-pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy-gh-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build c300-wasm (release)
+        run: cargo build -p c300-wasm --target wasm32-unknown-unknown --release
+      - name: Build Rust API docs
+        run: cargo doc --workspace --no-deps
+      - name: Stage static site
+        shell: bash
+        run: |
+          rm -rf site
+          mkdir -p site/pkg site/api
+          cp -r web/* site/
+          cp LICENSE site/LICENSE
+          cp target/wasm32-unknown-unknown/release/c300_wasm.wasm site/pkg/c300_wasm.wasm
+          cp -r target/doc/* site/api/
+          touch site/.nojekyll
+          test -s site/index.html
+          test -s site/pkg/c300_wasm.wasm
+      - name: Deploy site to gh-pages branch
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd site
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy Motorola C300 WASM & API docs (${GITHUB_SHA::7})"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin gh-pages

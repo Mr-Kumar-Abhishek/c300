@@ -1,0 +1,19 @@
+[package]
+name = "c300-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "no_std WebAssembly target for the Motorola C300 Rust OS"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+c300-hal.workspace = true
+c300-apps.workspace = true
+
+[lints]
+workspace = true
