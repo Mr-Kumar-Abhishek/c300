@@ -37,9 +37,9 @@ body {
 
 .handset {
   position: relative;
-  width: 360px;
-  min-height: 680px;
-  padding: 26px 40px 38px;
+  width: 396px;
+  min-height: 710px;
+  padding: 36px 35px 40px;
   background: transparent;
   box-shadow: none;
   display: flex;
@@ -87,8 +87,8 @@ body {
 
 #lcd {
   display: block;
-  width: 276px;
-  height: 180px;
+  width: 306px;
+  height: 204px;
   image-rendering: pixelated;
   border-radius: 4px;
   background: var(--lcd-bg);

@@ -79,16 +79,16 @@ pub fn draw_header(fb: &mut Framebuffer, title: &str) {
 pub fn draw_soft_keys(fb: &mut Framebuffer, left: &str, center: &str, right: &str) {
     fb.draw_hline(0, SOFT_KEY_Y - 1, LCD_WIDTH, true);
     if !left.is_empty() {
-        fb.draw_str(2, SOFT_KEY_Y + 1, left, true);
+        fb.draw_str(1, SOFT_KEY_Y + 1, left, true);
     }
     if !center.is_empty() {
-        let w = center.len().min(6) * 6;
+        let w = center.len().min(6).saturating_mul(6).saturating_sub(1);
         let cx = (LCD_WIDTH.saturating_sub(w)) / 2;
         fb.draw_str(cx, SOFT_KEY_Y + 1, center, true);
     }
     if !right.is_empty() {
-        let w = right.len().min(6) * 6;
-        let rx = LCD_WIDTH.saturating_sub(w + 2);
+        let w = right.len().min(6).saturating_mul(6).saturating_sub(1);
+        let rx = LCD_WIDTH.saturating_sub(w + 1);
         fb.draw_str(rx, SOFT_KEY_Y + 1, right, true);
     }
 }

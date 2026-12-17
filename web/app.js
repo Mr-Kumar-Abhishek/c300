@@ -1,5 +1,6 @@
 const LCD_W = 98;
 const LCD_H = 64;
+const PAD = 2;
 const SCALE = 3;
 
 const canvas = document.getElementById("lcd");
@@ -8,12 +9,12 @@ const statusEl = document.getElementById("status");
 
 let wasm = null;
 
-function blitFramebuffer(bytes, backlightOn) {
+function blitFramebuffer(bytes, backlightOn, contrast) {
   const bg = backlightOn ? "#9bbc0f" : "#6f8814";
-  const fg = "#0f380f";
+  const alpha = 0.45 + (Math.min(15, Math.max(0, contrast)) / 15) * 0.55;
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, LCD_W * SCALE, LCD_H * SCALE);
-  ctx.fillStyle = fg;
+  ctx.fillRect(0, 0, (LCD_W + PAD * 2) * SCALE, (LCD_H + PAD * 2) * SCALE);
+  ctx.fillStyle = `rgba(15, 56, 15, ${alpha.toFixed(2)})`;
 
   for (let y = 0; y < LCD_H; y++) {
     for (let x = 0; x < LCD_W; x++) {
@@ -21,7 +22,7 @@ function blitFramebuffer(bytes, backlightOn) {
       const byteIdx = bitIndex >> 3;
       const bitMask = 1 << (7 - (bitIndex & 7));
       if ((bytes[byteIdx] & bitMask) !== 0) {
-        ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+        ctx.fillRect((x + PAD) * SCALE, (y + PAD) * SCALE, SCALE, SCALE);
       }
     }
   }
@@ -29,16 +30,16 @@ function blitFramebuffer(bytes, backlightOn) {
 
 function renderFallback(msg) {
   ctx.fillStyle = "#9bbc0f";
-  ctx.fillRect(0, 0, LCD_W * SCALE, LCD_H * SCALE);
+  ctx.fillRect(0, 0, (LCD_W + PAD * 2) * SCALE, (LCD_H + PAD * 2) * SCALE);
   ctx.fillStyle = "#0f380f";
   ctx.strokeStyle = "#0f380f";
   ctx.lineWidth = 3;
-  ctx.strokeRect(6, 6, LCD_W * SCALE - 12, LCD_H * SCALE - 12);
+  ctx.strokeRect(6, 6, (LCD_W + PAD * 2) * SCALE - 12, (LCD_H + PAD * 2) * SCALE - 12);
   ctx.font = "bold 18px monospace";
-  ctx.fillText("MOTOROLA C300", 54, 68);
+  ctx.fillText("MOTOROLA C300", 60, 74);
   ctx.font = "14px monospace";
-  ctx.fillText("Rust no_std OS", 68, 100);
-  ctx.fillText(msg, 40, 140);
+  ctx.fillText("Rust no_std OS", 74, 106);
+  ctx.fillText(msg, 46, 146);
 }
 
 function refreshWasm() {
@@ -47,7 +48,8 @@ function refreshWasm() {
   const len = wasm.c300_fb_len();
   const mem = new Uint8Array(wasm.memory.buffer, ptr, len);
   const backlight = wasm.c300_backlight() !== 0;
-  blitFramebuffer(mem, backlight);
+  const contrast = wasm.c300_contrast();
+  blitFramebuffer(mem, backlight, contrast);
 }
 
 function pressKey(code) {
@@ -74,8 +76,6 @@ async function boot() {
     }
     wasm = instance.exports;
     wasm.c300_init();
-    wasm.c300_tick();
-    wasm.c300_tick();
     refreshWasm();
     statusEl.textContent = "WASM OS Running (98×64 no_std)";
     setInterval(() => {
