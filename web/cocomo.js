@@ -1,14 +1,14 @@
 const COMPONENTS = [
-  { name: "c300-apps (no_std)", sloc: 1412 },
-  { name: "c300-kernel (no_std)", sloc: 681 },
-  { name: "c300-hal (no_std)", sloc: 639 },
-  { name: "web (HTML/CSS/JS)", sloc: 423 },
+  { name: "c300-apps (no_std)", sloc: 1588 },
+  { name: "c300-hal (no_std)", sloc: 717 },
+  { name: "c300-kernel (no_std)", sloc: 714 },
+  { name: "web (HTML/CSS/JS)", sloc: 424 },
   { name: "c300-sim (std CLI)", sloc: 139 },
   { name: "c300-ui (no_std)", sloc: 112 },
   { name: "c300-wasm (no_std wasm32)", sloc: 93 },
 ];
 
-const PRIMARY_SLOC = 3499;
+const PRIMARY_SLOC = 3787;
 
 const scopeEl = document.getElementById("scope");
 const sfEl = document.getElementById("sf");

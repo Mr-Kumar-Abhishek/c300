@@ -74,7 +74,7 @@
     <header>
       <div>
         <h1>Motorola C300 Rust OS — COCOMO II.2000 Report</h1>
-        <p class="sub">Snapshot <code>main @ 92f569e</code> · 6/6 Milestones Complete · 10/10 Tests Passing</p>
+        <p class="sub">Snapshot <code>main @ d35cdfc</code> · 6/6 Milestones Complete · 25/25 TDD Tests Passing</p>
       </div>
       <nav class="nav">
         <a href="index.html">C300 Emulator</a>
@@ -87,23 +87,23 @@
     <section class="kpis">
       <div class="card">
         <div class="kpi-label">Executable Size</div>
-        <div class="kpi-val" id="kpi-ksloc">3.499 KSLOC</div>
-        <div class="kpi-note" id="kpi-sloc-note">3,499 SLOC across 23 files</div>
+        <div class="kpi-val" id="kpi-ksloc">3.787 KSLOC</div>
+        <div class="kpi-note" id="kpi-sloc-note">3,787 SLOC across 23 files</div>
       </div>
       <div class="card">
         <div class="kpi-label">COCOMO II Effort</div>
-        <div class="kpi-val" id="kpi-effort">3.32 PM</div>
-        <div class="kpi-note" id="kpi-nom-note">Nominal: 11.66 PM</div>
+        <div class="kpi-val" id="kpi-effort">3.60 PM</div>
+        <div class="kpi-note" id="kpi-nom-note">Nominal: 12.71 PM</div>
       </div>
       <div class="card">
         <div class="kpi-label">Schedule</div>
-        <div class="kpi-val" id="kpi-sched">5.28 mo</div>
-        <div class="kpi-note" id="kpi-staff-note">0.63 avg FTE</div>
+        <div class="kpi-val" id="kpi-sched">5.41 mo</div>
+        <div class="kpi-note" id="kpi-staff-note">0.67 avg FTE</div>
       </div>
       <div class="card">
         <div class="kpi-label">Estimated Cost</div>
-        <div class="kpi-val" id="kpi-cost">$33,218</div>
-        <div class="kpi-note" id="kpi-prod-note">1,053.3 SLOC/PM</div>
+        <div class="kpi-val" id="kpi-cost">$36,029</div>
+        <div class="kpi-note" id="kpi-prod-note">1,051.1 SLOC/PM</div>
       </div>
     </section>
 
@@ -112,10 +112,10 @@
         <h2>Interactive COCOMO II.2000 Calculator</h2>
         <div class="controls">
           <div>
-            <label for="scope"><span>Codebase Scope</span><span id="scope-val">3.499 KSLOC</span></label>
+            <label for="scope"><span>Codebase Scope</span><span id="scope-val">3.787 KSLOC</span></label>
             <select id="scope">
-              <option value="3.499">Primary Codebase (3.499 KSLOC — Rust + Web)</option>
-              <option value="3.689">Full Engineering (3.689 KSLOC — + TOML + CI YAML)</option>
+              <option value="3.787">Primary Codebase (3.787 KSLOC — Rust + Web)</option>
+              <option value="3.992">Full Engineering (3.992 KSLOC — + TOML + CI YAML)</option>
             </select>
           </div>
           <div>
@@ -151,9 +151,9 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td>M1 — <code>c300-hal</code></td><td>98×64 FB, 5×7 font, keypad, GSM 900/1800, i-Melody, RTC, battery</td><td>3 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
-          <tr><td>M2 — <code>c300-kernel</code></td><td>Power/keylock, zero-heap NV store (100 contacts), Multi-tap &amp; iTAP</td><td>3 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
-          <tr><td>M3 — <code>c300-ui</code> &amp; <code>c300-apps</code></td><td>Phonebook, Calls, Messages, Ring Styles, Games, Tools, WAP, Settings</td><td>2 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
+          <tr><td>M1 — <code>c300-hal</code></td><td>98×64 FB, 5×7 font, keypad, GSM 900/1800, i-Melody, RTC, battery</td><td>8 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
+          <tr><td>M2 — <code>c300-kernel</code></td><td>Power/keylock, zero-heap NV store (100 contacts), Multi-tap &amp; iTAP</td><td>5 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
+          <tr><td>M3 — <code>c300-ui</code> &amp; <code>c300-apps</code></td><td>Phonebook, Calls, Messages, Ring Styles, Games, Tools, WAP, Settings</td><td>10 unit tests</td><td class="num"><span class="badge">100%</span></td></tr>
           <tr><td>M4 — <code>c300-sim</code></td><td>Terminal LCD simulator (<code>--demo</code> + interactive mode)</td><td>1 unit test + demo</td><td class="num"><span class="badge">100%</span></td></tr>
           <tr><td>M5 — <code>c300-wasm</code> &amp; <code>gh-pages</code></td><td>Figure-8 Motorola C300 WASM emulator &amp; 3× LCD</td><td>1 unit test + Chromium</td><td class="num"><span class="badge">100%</span></td></tr>
           <tr><td>M6 — ARM7TDMI CI &amp; COCOMO</td><td><code>armv4t-none-eabi</code> &amp; <code>thumbv4t-none-eabi</code> CI + COCOMO II.2000</td><td>GitHub Actions green</td><td class="num"><span class="badge">100%</span></td></tr>
