@@ -169,11 +169,9 @@ impl GamesApp {
             }
             _ => hy,
         };
-        for i in 0..self.snake_len {
-            if self.snake_body[i] == (nx, ny) {
-                self.snake_over = true;
-                return;
-            }
+        if self.snake_body[..self.snake_len].contains(&(nx, ny)) {
+            self.snake_over = true;
+            return;
         }
         let ate = (nx, ny) == self.food;
         let new_len = if ate && self.snake_len < 64 {
@@ -390,8 +388,7 @@ impl GamesApp {
                         3,
                         true,
                     );
-                    for i in 0..self.snake_len {
-                        let (sx, sy) = self.snake_body[i];
+                    for &(sx, sy) in &self.snake_body[..self.snake_len] {
                         fb.fill_rect(9 + usize::from(sx) * 4, 18 + usize::from(sy) * 4, 4, 4, true);
                     }
                 }
