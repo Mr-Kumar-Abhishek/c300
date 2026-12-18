@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["c300_backlight","c300_contrast","c300_fb_len","c300_fb_ptr","c300_init","c300_key","c300_tick"]};
