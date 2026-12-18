@@ -108,3 +108,23 @@ impl KeyEvent {
         }
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keypad_dial_chars_and_events() {
+        assert_eq!(Key::Digit0.as_dial_char(), Some('0'));
+        assert_eq!(Key::Digit9.as_dial_char(), Some('9'));
+        assert_eq!(Key::Star.as_dial_char(), Some('*'));
+        assert_eq!(Key::Hash.as_dial_char(), Some('#'));
+        assert_eq!(Key::Menu.as_dial_char(), None);
+
+        let press = KeyEvent::press(Key::Call);
+        assert_eq!(press.kind, KeyKind::Press);
+        let long = KeyEvent::long_press(Key::Hash);
+        assert_eq!(long.kind, KeyKind::LongPress);
+    }
+}

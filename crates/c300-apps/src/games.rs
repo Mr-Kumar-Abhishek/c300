@@ -151,3 +151,31 @@ impl GamesApp {
         }
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use c300_hal::VirtualHardware;
+
+    #[test]
+    fn games_app_switches_numbers_and_answer_views() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = GamesApp::default();
+        let mut fb = Framebuffer::new();
+
+        assert_eq!(app.view, GamesView::Menu);
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, GamesView::Numbers);
+        app.render(&mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+        assert_eq!(app.view, GamesView::Menu);
+
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, GamesView::Answer);
+        app.render(&mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+        assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+}

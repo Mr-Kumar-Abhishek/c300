@@ -275,3 +275,46 @@ fn write_i64<const N: usize>(out: &mut FixedStr<N>, mut v: i64) {
         out.push(char::from(digits[i]));
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use c300_hal::VirtualHardware;
+
+    #[test]
+    fn tools_app_calculator_alarm_and_clock() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = ToolsApp::default();
+        let mut fb = Framebuffer::new();
+
+        // Open Calculator: 12 + 3 = 15
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, ToolsView::Calculator);
+        assert!(!app.handle_key(&mut kernel, Key::Digit1));
+        assert!(!app.handle_key(&mut kernel, Key::Digit2));
+        assert!(!app.handle_key(&mut kernel, Key::Star));
+        assert!(!app.handle_key(&mut kernel, Key::Digit3));
+        assert!(!app.handle_key(&mut kernel, Key::Hash));
+        assert_eq!(app.lhs, 15);
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+
+        // Open Alarm and toggle
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, ToolsView::Alarm);
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert!(kernel.alarm.enabled);
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+
+        // Open Clock
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, ToolsView::Clock);
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+        assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+}

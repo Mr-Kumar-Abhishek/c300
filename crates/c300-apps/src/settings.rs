@@ -113,3 +113,36 @@ impl SettingsApp {
         }
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use c300_hal::VirtualHardware;
+
+    #[test]
+    fn settings_app_toggles_backlight_contrast_and_status() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = SettingsApp::default();
+        let mut fb = Framebuffer::new();
+
+        app.render(&kernel, &mut fb);
+        // Backlight toggle (item 1)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert!(!kernel.hw.backlight());
+
+        // Contrast level (item 2)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(kernel.hw.contrast(), 10);
+
+        // Phone Status (item 3)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, SettingsView::PhoneStatus);
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+        assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+}

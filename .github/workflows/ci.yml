@@ -16,7 +16,19 @@ jobs:
           components: rustfmt, clippy
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      - name: Run full TDD test suite per crate
+        run: |
+          cargo test -p c300-hal -- --nocapture
+          cargo test -p c300-kernel -- --nocapture
+          cargo test -p c300-ui -- --nocapture
+          cargo test -p c300-apps -- --nocapture
+          cargo test -p c300-sim -- --nocapture
+          cargo test -p c300-wasm -- --nocapture
+      - name: Verify minimum TDD test count
+        run: |
+          COUNT=$(cargo test --workspace -- --list | grep -c ': test$' || true)
+          echo "Total TDD unit tests: $COUNT"
+          test "$COUNT" -ge 23
       - run: cargo run -p c300-sim -- --demo
 
   arm7tdmi-build:

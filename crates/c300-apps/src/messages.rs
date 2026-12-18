@@ -291,3 +291,34 @@ fn nth_folder_index<H: HardwarePlatform>(
     }
     None
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use c300_hal::VirtualHardware;
+
+    #[test]
+    fn messages_app_navigates_all_views_and_renders() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = MessagesApp::default();
+        let mut fb = Framebuffer::new();
+
+        app.render(&kernel, &mut fb);
+        // Open Inbox
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, MessagesView::List(SmsFolder::Inbox));
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+        assert_eq!(app.view, MessagesView::Menu);
+
+        // Open Compose
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, MessagesView::Compose);
+        app.render(&kernel, &mut fb);
+        app.reset();
+        assert_eq!(app.view, MessagesView::Menu);
+        assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+}

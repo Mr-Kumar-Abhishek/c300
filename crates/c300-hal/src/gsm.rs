@@ -101,3 +101,39 @@ impl GsmModem {
         self.active_number_len = len;
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gsm_dial_connect_tick_and_hangup() {
+        let mut modem = GsmModem::default();
+        assert!(!modem.dial(""));
+        assert!(modem.dial("5551234"));
+        assert_eq!(modem.call_state, CallState::Dialing);
+        assert_eq!(modem.active_number(), "5551234");
+
+        modem.connect();
+        assert_eq!(modem.call_state, CallState::Connected { duration_secs: 0 });
+        modem.tick_seconds(12);
+        assert_eq!(modem.call_state, CallState::Connected { duration_secs: 12 });
+
+        modem.hangup();
+        assert_eq!(modem.call_state, CallState::Idle);
+        assert_eq!(modem.active_number(), "");
+    }
+
+    #[test]
+    fn gsm_missing_sim_allows_emergency_only() {
+        let mut modem = GsmModem {
+            sim: SimStatus::Missing,
+            ..GsmModem::default()
+        };
+        assert!(!modem.dial("5551234"));
+        assert!(modem.dial("112"));
+        modem.hangup();
+        assert!(modem.dial("911"));
+    }
+}

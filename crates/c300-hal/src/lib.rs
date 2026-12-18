@@ -218,3 +218,51 @@ impl HardwarePlatform for VirtualHardware {
         self.contrast
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn battery_bars_drain_and_charge() {
+        let mut bat = BatteryState::default();
+        assert_eq!(bat.capacity_mah, 600);
+        assert_eq!(bat.bars(), 3);
+
+        bat.tick_seconds(1800, true); // 10% in-call drain
+        assert_eq!(bat.percent, 75);
+        assert_eq!(bat.bars(), 3);
+
+        bat.tick_seconds(4320, false); // 1% standby drain
+        assert_eq!(bat.percent, 74);
+        assert_eq!(bat.bars(), 2);
+
+        bat.charging = true;
+        bat.tick_seconds(900, false);
+        assert_eq!(bat.percent, 100);
+    }
+
+    #[test]
+    fn clock_rollover_and_virtual_hardware_controls() {
+        let mut clk = ClockTime {
+            year: 2002,
+            month: 9,
+            day: 30,
+            hour: 23,
+            minute: 59,
+            second: 50,
+        };
+        clk.advance_seconds(15);
+        assert_eq!(clk.hour, 0);
+        assert_eq!(clk.minute, 0);
+        assert_eq!(clk.second, 5);
+        assert_eq!(clk.day, 1);
+
+        let mut hw = VirtualHardware::default();
+        hw.set_backlight(false);
+        assert!(!hw.backlight());
+        hw.set_contrast(99);
+        assert_eq!(hw.contrast(), 15);
+    }
+}

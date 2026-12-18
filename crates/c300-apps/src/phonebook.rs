@@ -183,3 +183,31 @@ impl PhonebookApp {
         }
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use c300_hal::VirtualHardware;
+
+    #[test]
+    fn phonebook_app_browse_detail_add_and_render() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = PhonebookApp::default();
+        let mut fb = Framebuffer::new();
+
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, PhonebookView::Detail);
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+        assert_eq!(app.view, PhonebookView::List);
+
+        assert!(!app.handle_key(&mut kernel, Key::Star));
+        assert_eq!(app.view, PhonebookView::AddName);
+        app.reset();
+        assert_eq!(app.view, PhonebookView::List);
+        assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+}

@@ -64,3 +64,28 @@ impl RingStylesApp {
         draw_soft_keys(fb, "Apply", tone_name, "Back");
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use c300_hal::VirtualHardware;
+
+    #[test]
+    fn ringstyles_app_selects_style_and_cycles_tone() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = RingStylesApp::default();
+        let mut fb = Framebuffer::new();
+
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::Star));
+        assert_eq!(kernel.hw.audio().selected_tone, 1);
+
+        // Move down to index 2 (Vibrate) and apply
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(kernel.hw.audio().ring_style, RingStyle::Vibrate);
+        assert!(kernel.hw.audio().vibra_active);
+    }
+}

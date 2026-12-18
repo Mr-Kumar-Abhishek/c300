@@ -69,3 +69,26 @@ impl WapApp {
         }
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wap_app_navigates_opens_and_renders() {
+        let mut app = WapApp::default();
+        let mut fb = Framebuffer::new();
+
+        app.render(&mut fb);
+        assert!(!app.handle_key(Key::Down));
+        assert_eq!(app.selected, 1);
+        assert!(!app.handle_key(Key::SoftLeft));
+        assert!(app.viewing);
+        app.render(&mut fb);
+
+        assert!(!app.handle_key(Key::SoftRight));
+        assert!(!app.viewing);
+        assert!(app.handle_key(Key::SoftRight));
+    }
+}

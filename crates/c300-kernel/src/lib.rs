@@ -164,3 +164,47 @@ impl<H: HardwarePlatform> Kernel<H> {
         false
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use c300_hal::VirtualHardware;
+
+    #[test]
+    fn kernel_boot_lock_unlock_and_ring_toggle() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        assert_eq!(kernel.power, PowerState::Booting);
+        kernel.tick_second();
+        kernel.tick_second();
+        assert_eq!(kernel.power, PowerState::Idle);
+
+        // Long press # toggles Vibrate <-> Loud
+        assert!(kernel.handle_global_key(KeyEvent::long_press(Key::Hash)));
+        assert_eq!(kernel.hw.audio().ring_style, RingStyle::Vibrate);
+        assert!(kernel.handle_global_key(KeyEvent::long_press(Key::Hash)));
+        assert_eq!(kernel.hw.audio().ring_style, RingStyle::Loud);
+
+        // Keypad lock + Menu -> * unlock
+        kernel.power = PowerState::KeyLocked;
+        assert!(kernel.handle_global_key(KeyEvent::press(Key::Digit5)));
+        assert_eq!(kernel.power, PowerState::KeyLocked);
+        assert!(kernel.handle_global_key(KeyEvent::press(Key::Menu)));
+        assert!(kernel.unlock_armed);
+        assert!(kernel.handle_global_key(KeyEvent::press(Key::Star)));
+        assert_eq!(kernel.power, PowerState::Idle);
+    }
+
+    #[test]
+    fn kernel_end_key_hangs_up_and_logs_dialed_call() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        kernel.power = PowerState::Active;
+        assert!(kernel.hw.gsm_mut().dial("5550199"));
+        kernel.hw.gsm_mut().connect();
+        kernel.tick_second();
+        let before = kernel.store.call_logs().len();
+        assert!(kernel.handle_global_key(KeyEvent::press(Key::End)));
+        assert_eq!(kernel.hw.gsm().call_state, CallState::Idle);
+        assert_eq!(kernel.store.call_logs().len(), before + 1);
+    }
+}

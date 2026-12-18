@@ -103,3 +103,36 @@ fn push_two_digits<const N: usize>(out: &mut FixedStr<N>, val: u32) {
     out.push(char::from(b'0' + d1));
     out.push(char::from(b'0' + d2));
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use c300_hal::VirtualHardware;
+
+    #[test]
+    fn calls_app_navigate_dial_and_render() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        kernel.store.add_call_log(CallKind::Dialed, "5550101", 15);
+        let mut app = CallsApp::default();
+        let mut fb = Framebuffer::new();
+
+        app.render(&kernel, &mut fb);
+        let mut lit = false;
+        for y in 0..64 {
+            for x in 0..98 {
+                if fb.get_pixel(x, y) {
+                    lit = true;
+                }
+            }
+        }
+        assert!(lit);
+
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::Call));
+        assert_eq!(kernel.hw.gsm().call_state, CallState::Dialing);
+
+        render_active_call(&kernel, &mut fb);
+        assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+}
