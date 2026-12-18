@@ -1,4 +1,4 @@
-//! Built-in tools: Calculator (`+`, `-`, `*`, `/`), Alarm Clock, and Clock/Date.
+//! Built-in tools: Calculator (`+`, `-`, `*`, `/`), Alarm Clock, Stopwatch, Currency Converter, and Clock/Date.
 
 use c300_hal::{Framebuffer, HardwarePlatform, Key};
 use c300_kernel::{FixedStr, Kernel};
@@ -11,8 +11,12 @@ pub enum ToolsView {
     Menu,
     /// Integer calculator.
     Calculator,
-    /// Alarm clock toggle/hour.
+    /// Alarm clock toggle/hour/minute.
     Alarm,
+    /// Stopwatch with lap timer.
+    Stopwatch,
+    /// Currency converter (`amount * rate`).
+    Currency,
     /// Clock & Date viewer.
     Clock,
 }
@@ -56,6 +60,11 @@ pub struct ToolsApp {
     rhs: FixedStr<10>,
     op: CalcOp,
     has_lhs: bool,
+    sw_running: bool,
+    sw_secs: u32,
+    sw_lap: Option<u32>,
+    rate_x100: u32,
+    amount_buf: FixedStr<8>,
 }
 
 impl Default for ToolsApp {
@@ -67,6 +76,11 @@ impl Default for ToolsApp {
             rhs: FixedStr::new(),
             op: CalcOp::Add,
             has_lhs: false,
+            sw_running: false,
+            sw_secs: 0,
+            sw_lap: None,
+            rate_x100: 8400,
+            amount_buf: FixedStr::new(),
         }
     }
 }
@@ -78,18 +92,25 @@ impl ToolsApp {
         self.selected = 0;
     }
 
+    /// Advances stopwatch if running (called once per second).
+    pub fn tick_second(&mut self) {
+        if self.sw_running {
+            self.sw_secs = self.sw_secs.saturating_add(1);
+        }
+    }
+
     /// Handles keypad input. Returns `true` to exit back to Main Menu.
     pub fn handle_key<H: HardwarePlatform>(&mut self, kernel: &mut Kernel<H>, key: Key) -> bool {
         match self.view {
             ToolsView::Menu => match key {
                 Key::Up => {
                     self.selected = if self.selected == 0 {
-                        2
+                        4
                     } else {
                         self.selected - 1
                     }
                 }
-                Key::Down => self.selected = (self.selected + 1) % 3,
+                Key::Down => self.selected = (self.selected + 1) % 5,
                 Key::SoftLeft | Key::Menu => match self.selected {
                     0 => {
                         self.lhs = 0;
@@ -98,6 +119,11 @@ impl ToolsApp {
                         self.view = ToolsView::Calculator;
                     }
                     1 => self.view = ToolsView::Alarm,
+                    2 => self.view = ToolsView::Stopwatch,
+                    3 => {
+                        self.amount_buf.clear();
+                        self.view = ToolsView::Currency;
+                    }
                     _ => self.view = ToolsView::Clock,
                 },
                 Key::SoftRight | Key::End => return true,
@@ -168,6 +194,52 @@ impl ToolsApp {
                         kernel.alarm.hour - 1
                     };
                 }
+                Key::Right => kernel.alarm.minute = (kernel.alarm.minute + 1) % 60,
+                Key::Left => {
+                    kernel.alarm.minute = if kernel.alarm.minute == 0 {
+                        59
+                    } else {
+                        kernel.alarm.minute - 1
+                    };
+                }
+                Key::SoftRight | Key::End => self.view = ToolsView::Menu,
+                _ => {}
+            },
+            ToolsView::Stopwatch => match key {
+                Key::SoftLeft | Key::Menu => {
+                    self.sw_running = !self.sw_running;
+                }
+                Key::Star => {
+                    self.sw_lap = Some(self.sw_secs);
+                }
+                Key::Clear => {
+                    self.sw_running = false;
+                    self.sw_secs = 0;
+                    self.sw_lap = None;
+                }
+                Key::SoftRight | Key::End => self.view = ToolsView::Menu,
+                _ => {}
+            },
+            ToolsView::Currency => match key {
+                Key::Digit0
+                | Key::Digit1
+                | Key::Digit2
+                | Key::Digit3
+                | Key::Digit4
+                | Key::Digit5
+                | Key::Digit6
+                | Key::Digit7
+                | Key::Digit8
+                | Key::Digit9 => {
+                    if let Some(ch) = key.as_dial_char() {
+                        self.amount_buf.push(ch);
+                    }
+                }
+                Key::Clear => {
+                    self.amount_buf.pop();
+                }
+                Key::Up => self.rate_x100 = self.rate_x100.saturating_add(100),
+                Key::Down => self.rate_x100 = self.rate_x100.saturating_sub(100).max(100),
                 Key::SoftRight | Key::End => self.view = ToolsView::Menu,
                 _ => {}
             },
@@ -184,7 +256,17 @@ impl ToolsApp {
         match self.view {
             ToolsView::Menu => {
                 draw_header(fb, "Tools");
-                draw_menu_list(fb, &["Calculator", "Alarm", "Date & Time"], self.selected);
+                draw_menu_list(
+                    fb,
+                    &[
+                        "Calculator",
+                        "Alarm",
+                        "Stopwatch",
+                        "Currency",
+                        "Date & Time",
+                    ],
+                    self.selected,
+                );
                 draw_soft_keys(fb, "Open", "", "Back");
             }
             ToolsView::Calculator => {
@@ -226,6 +308,42 @@ impl ToolsApp {
                 );
                 draw_soft_keys(fb, "Toggle", "Up/Dn", "Back");
             }
+            ToolsView::Stopwatch => {
+                draw_header(fb, "Stopwatch");
+                let mut t = FixedStr::<16>::new();
+                push_2d(&mut t, ((self.sw_secs / 60) % 100) as u8);
+                t.push(':');
+                push_2d(&mut t, (self.sw_secs % 60) as u8);
+                fb.draw_str(4, 22, t.as_str(), true);
+                if let Some(lap) = self.sw_lap {
+                    let mut l = FixedStr::<16>::new();
+                    l.set("Lap: ");
+                    push_2d(&mut l, ((lap / 60) % 100) as u8);
+                    l.push(':');
+                    push_2d(&mut l, (lap % 60) as u8);
+                    fb.draw_str(4, 34, l.as_str(), true);
+                }
+                let left = if self.sw_running { "Stop" } else { "Start" };
+                draw_soft_keys(fb, left, "*:Lap", "Back");
+            }
+            ToolsView::Currency => {
+                draw_header(fb, "Currency");
+                let mut r_line = FixedStr::<16>::new();
+                r_line.set("Rate: ");
+                write_i64(&mut r_line, i64::from(self.rate_x100 / 100));
+                r_line.push('.');
+                push_2d(&mut r_line, (self.rate_x100 % 100) as u8);
+                fb.draw_str(4, 20, r_line.as_str(), true);
+
+                let amt = self.amount_buf.as_str().parse::<u64>().unwrap_or(0);
+                let conv = (amt.saturating_mul(u64::from(self.rate_x100))) / 100;
+                let mut c_line = FixedStr::<16>::new();
+                write_i64(&mut c_line, amt as i64);
+                c_line.set_append_arrow();
+                write_i64(&mut c_line, conv as i64);
+                fb.draw_str(4, 34, c_line.as_str(), true);
+                draw_soft_keys(fb, "", "Up/Dn", "Back");
+            }
             ToolsView::Clock => {
                 draw_header(fb, "Date & Time");
                 let c = kernel.hw.clock();
@@ -253,6 +371,18 @@ impl ToolsApp {
 fn push_2d<const N: usize>(out: &mut FixedStr<N>, v: u8) {
     out.push(char::from(b'0' + (v / 10) % 10));
     out.push(char::from(b'0' + (v % 10)));
+}
+
+trait ArrowExt {
+    fn set_append_arrow(&mut self);
+}
+
+impl<const N: usize> ArrowExt for FixedStr<N> {
+    fn set_append_arrow(&mut self) {
+        self.push(' ');
+        self.push('=');
+        self.push(' ');
+    }
 }
 
 fn write_i64<const N: usize>(out: &mut FixedStr<N>, mut v: i64) {
@@ -309,12 +439,47 @@ mod tests {
         app.render(&kernel, &mut fb);
         assert!(!app.handle_key(&mut kernel, Key::SoftRight));
 
-        // Open Clock
+        // Open Clock (index 4)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::Down));
         assert!(!app.handle_key(&mut kernel, Key::Down));
         assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
         assert_eq!(app.view, ToolsView::Clock);
         app.render(&kernel, &mut fb);
         assert!(!app.handle_key(&mut kernel, Key::SoftRight));
         assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+
+    #[test]
+    fn tools_app_stopwatch_and_currency() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = ToolsApp::default();
+        let mut fb = Framebuffer::new();
+
+        // Stopwatch (index 2)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, ToolsView::Stopwatch);
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        app.tick_second();
+        app.tick_second();
+        assert_eq!(app.sw_secs, 2);
+        assert!(!app.handle_key(&mut kernel, Key::Star));
+        assert_eq!(app.sw_lap, Some(2));
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::Clear));
+        assert_eq!(app.sw_secs, 0);
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+
+        // Currency (index 3)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, ToolsView::Currency);
+        assert!(!app.handle_key(&mut kernel, Key::Digit1));
+        assert!(!app.handle_key(&mut kernel, Key::Digit0));
+        assert!(!app.handle_key(&mut kernel, Key::Up));
+        assert_eq!(app.rate_x100, 8500);
+        app.render(&kernel, &mut fb);
     }
 }

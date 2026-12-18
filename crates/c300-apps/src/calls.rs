@@ -4,17 +4,48 @@ use c300_hal::{CallState, Framebuffer, HardwarePlatform, Key};
 use c300_kernel::{CallKind, FixedStr, Kernel};
 use c300_ui::{draw_header, draw_menu_list, draw_soft_keys};
 
+/// Recent Calls sub-views.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum CallsView {
+    /// Scrollable call history list.
+    #[default]
+    List,
+    /// Call timers summary (Last Call & All Calls).
+    Timers,
+}
+
 /// Recent Calls application state.
 #[derive(Debug, Default, Clone)]
 pub struct CallsApp {
+    /// Active sub-view.
+    pub view: CallsView,
     /// Selected entry index.
     pub selected: usize,
+    /// Optional category filter (`None` = All).
+    pub filter: Option<CallKind>,
 }
 
 impl CallsApp {
     /// Handles key events in Recent Calls. Returns `true` to return to Main Menu.
     pub fn handle_key<H: HardwarePlatform>(&mut self, kernel: &mut Kernel<H>, key: Key) -> bool {
-        let count = kernel.store.call_logs().len();
+        if self.view == CallsView::Timers {
+            match key {
+                Key::Clear => {
+                    kernel.store.clear_call_logs();
+                    kernel.show_toast("Logs Cleared", 2);
+                }
+                Key::SoftRight | Key::End => self.view = CallsView::List,
+                _ => {}
+            }
+            return false;
+        }
+
+        let count = kernel
+            .store
+            .call_logs()
+            .iter()
+            .filter(|e| self.filter.is_none_or(|k| e.kind == k))
+            .count();
         match key {
             Key::Up => {
                 if count > 0 {
@@ -30,8 +61,26 @@ impl CallsApp {
                     self.selected = (self.selected + 1) % count;
                 }
             }
+            Key::Star => {
+                self.filter = match self.filter {
+                    None => Some(CallKind::Dialed),
+                    Some(CallKind::Dialed) => Some(CallKind::Received),
+                    Some(CallKind::Received) => Some(CallKind::Missed),
+                    Some(CallKind::Missed) => None,
+                };
+                self.selected = 0;
+            }
+            Key::Hash => {
+                self.view = CallsView::Timers;
+            }
             Key::Call | Key::SoftLeft => {
-                if let Some(entry) = kernel.store.call_logs().get(self.selected) {
+                if let Some(entry) = kernel
+                    .store
+                    .call_logs()
+                    .iter()
+                    .filter(|e| self.filter.is_none_or(|k| e.kind == k))
+                    .nth(self.selected)
+                {
                     let peer = entry.peer;
                     kernel.hw.gsm_mut().dial(peer.as_str());
                 }
@@ -42,33 +91,64 @@ impl CallsApp {
         false
     }
 
-    /// Renders Recent Calls list.
+    /// Renders Recent Calls list or Call Timers.
     pub fn render<H: HardwarePlatform>(&self, kernel: &Kernel<H>, fb: &mut Framebuffer) {
-        draw_header(fb, "Recent Calls");
+        if self.view == CallsView::Timers {
+            draw_header(fb, "Call Timers");
+            let mut l1 = FixedStr::<16>::new();
+            l1.set("Last:  ");
+            let last = u32::from(kernel.store.last_call_secs());
+            push_two_digits(&mut l1, last / 60);
+            l1.push(':');
+            push_two_digits(&mut l1, last % 60);
+            fb.draw_str(4, 22, l1.as_str(), true);
+
+            let mut l2 = FixedStr::<16>::new();
+            l2.set("Total: ");
+            let tot = kernel.store.total_call_secs();
+            push_two_digits(&mut l2, tot / 60);
+            l2.push(':');
+            push_two_digits(&mut l2, tot % 60);
+            fb.draw_str(4, 34, l2.as_str(), true);
+            draw_soft_keys(fb, "", "C:Clear", "Back");
+            return;
+        }
+
+        let title = match self.filter {
+            None => "Recent Calls",
+            Some(CallKind::Dialed) => "Dialed Calls",
+            Some(CallKind::Received) => "Received",
+            Some(CallKind::Missed) => "Missed Calls",
+        };
+        draw_header(fb, title);
         let logs = kernel.store.call_logs();
-        if logs.is_empty() {
+        let mut bufs = [FixedStr::<16>::new(); 20];
+        let mut refs = [""; 20];
+        let mut len = 0usize;
+        for entry in logs {
+            if self.filter.is_some_and(|k| entry.kind != k) || len >= 20 {
+                continue;
+            }
+            let tag = match entry.kind {
+                CallKind::Dialed => "> ",
+                CallKind::Received => "< ",
+                CallKind::Missed => "! ",
+            };
+            bufs[len].set(tag);
+            for ch in entry.peer.as_str().chars() {
+                bufs[len].push(ch);
+            }
+            len += 1;
+        }
+        for i in 0..len {
+            refs[i] = bufs[i].as_str();
+        }
+        if len == 0 {
             fb.draw_str(4, 24, "No recent calls", true);
         } else {
-            let mut bufs = [FixedStr::<16>::new(); 20];
-            let mut refs = [""; 20];
-            let len = logs.len().min(20);
-            for i in 0..len {
-                let tag = match logs[i].kind {
-                    CallKind::Dialed => "> ",
-                    CallKind::Received => "< ",
-                    CallKind::Missed => "! ",
-                };
-                bufs[i].set(tag);
-                for ch in logs[i].peer.as_str().chars() {
-                    bufs[i].push(ch);
-                }
-            }
-            for i in 0..len {
-                refs[i] = bufs[i].as_str();
-            }
             draw_menu_list(fb, &refs[..len], self.selected.min(len - 1));
         }
-        draw_soft_keys(fb, "Call", "", "Back");
+        draw_soft_keys(fb, "Call", "*:Filt #:Tmr", "Back");
     }
 }
 
@@ -134,5 +214,24 @@ mod tests {
 
         render_active_call(&kernel, &mut fb);
         assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+
+    #[test]
+    fn calls_app_filters_timers_and_clears() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = CallsApp::default();
+        let mut fb = Framebuffer::new();
+
+        assert!(!app.handle_key(&mut kernel, Key::Star));
+        assert_eq!(app.filter, Some(CallKind::Dialed));
+        app.render(&kernel, &mut fb);
+
+        assert!(!app.handle_key(&mut kernel, Key::Hash));
+        assert_eq!(app.view, CallsView::Timers);
+        app.render(&kernel, &mut fb);
+        assert!(!app.handle_key(&mut kernel, Key::Clear));
+        assert!(kernel.store.call_logs().is_empty());
+        assert!(!app.handle_key(&mut kernel, Key::SoftRight));
+        assert_eq!(app.view, CallsView::List);
     }
 }

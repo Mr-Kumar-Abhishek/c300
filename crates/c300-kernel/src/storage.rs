@@ -131,6 +131,71 @@ pub enum SmsFolder {
     Outbox,
 }
 
+/// EMS picture/icon attachment for SMS messages.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum EmsIcon {
+    /// Standard plain-text SMS (no EMS attachment).
+    #[default]
+    None,
+    /// Smiley face icon.
+    Smiley,
+    /// Heart icon.
+    Heart,
+    /// Bell icon.
+    Bell,
+    /// Musical note icon.
+    Note,
+    /// Handset icon.
+    Phone,
+}
+
+const EMS_SMILEY: [u8; 8] = [0x3C, 0x42, 0xA5, 0x81, 0xA5, 0x99, 0x42, 0x3C];
+const EMS_HEART: [u8; 8] = [0x00, 0x66, 0xFF, 0xFF, 0xFF, 0x7E, 0x3C, 0x18];
+const EMS_BELL: [u8; 8] = [0x18, 0x3C, 0x3C, 0x3C, 0x7E, 0xFF, 0x00, 0x18];
+const EMS_NOTE: [u8; 8] = [0x0E, 0x0A, 0x0A, 0x0A, 0x3E, 0x7E, 0x7C, 0x00];
+const EMS_PHONE: [u8; 8] = [0x3C, 0x7E, 0xC3, 0x42, 0x18, 0x18, 0x3C, 0x00];
+
+impl EmsIcon {
+    /// Human-readable short label for UI.
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::None => "No Icon",
+            Self::Smiley => "EMS:Smiley",
+            Self::Heart => "EMS:Heart",
+            Self::Bell => "EMS:Bell",
+            Self::Note => "EMS:Note",
+            Self::Phone => "EMS:Phone",
+        }
+    }
+
+    /// Cycles to the next EMS icon.
+    #[must_use]
+    pub const fn next(self) -> Self {
+        match self {
+            Self::None => Self::Smiley,
+            Self::Smiley => Self::Heart,
+            Self::Heart => Self::Bell,
+            Self::Bell => Self::Note,
+            Self::Note => Self::Phone,
+            Self::Phone => Self::None,
+        }
+    }
+
+    /// Returns the 8×8 monochrome bitmap if an icon is attached.
+    #[must_use]
+    pub const fn bitmap(self) -> Option<&'static [u8; 8]> {
+        match self {
+            Self::None => None,
+            Self::Smiley => Some(&EMS_SMILEY),
+            Self::Heart => Some(&EMS_HEART),
+            Self::Bell => Some(&EMS_BELL),
+            Self::Note => Some(&EMS_NOTE),
+            Self::Phone => Some(&EMS_PHONE),
+        }
+    }
+}
+
 /// SMS message entry (up to 160 chars).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SmsMessage {
@@ -140,6 +205,8 @@ pub struct SmsMessage {
     pub peer: FixedStr<20>,
     /// Message body (160-byte GSM SMS limit).
     pub body: FixedStr<160>,
+    /// Optional EMS 8×8 icon attachment.
+    pub ems: EmsIcon,
     /// Whether an inbox message has been read.
     pub read: bool,
 }
@@ -150,6 +217,7 @@ impl Default for SmsMessage {
             folder: SmsFolder::Inbox,
             peer: FixedStr::new(),
             body: FixedStr::new(),
+            ems: EmsIcon::None,
             read: true,
         }
     }
@@ -230,6 +298,9 @@ pub struct NvStorage {
     call_logs: [CallLogEntry; MAX_CALL_LOG],
     call_log_count: usize,
     quick_notes: [FixedStr<48>; MAX_QUICK_NOTES],
+    custom_melody: FixedStr<64>,
+    last_call_secs: u16,
+    total_call_secs: u32,
 }
 
 impl Default for NvStorage {
@@ -250,6 +321,9 @@ impl NvStorage {
             call_logs: [CallLogEntry::default(); MAX_CALL_LOG],
             call_log_count: 0,
             quick_notes: [FixedStr::new(); MAX_QUICK_NOTES],
+            custom_melody: FixedStr::from_str_trunc("c2e2g2c1"),
+            last_call_secs: 0,
+            total_call_secs: 0,
         };
 
         let _ = store.add_contact("Voicemail", "*86", 1);
@@ -324,9 +398,37 @@ impl NvStorage {
             .find(|c| c.speed_dial == digit && digit != 0)
     }
 
-    /// Adds an SMS message (evicts oldest if full).
+    /// Assigns a speed-dial digit (`0..=9`, `0` clears) to contact at `index`.
+    pub fn set_contact_speed_dial(&mut self, index: usize, digit: u8) -> bool {
+        if index >= self.contact_count || digit > 9 {
+            return false;
+        }
+        if digit != 0 {
+            for c in &mut self.contacts[..self.contact_count] {
+                if c.speed_dial == digit {
+                    c.speed_dial = 0;
+                }
+            }
+        }
+        self.contacts[index].speed_dial = digit;
+        true
+    }
+
+    /// Adds a plain SMS message (evicts oldest if full).
     pub fn add_sms(&mut self, folder: SmsFolder, peer: &str, body: &str, read: bool) -> bool {
-        if body.is_empty() {
+        self.add_ems(folder, peer, body, EmsIcon::None, read)
+    }
+
+    /// Adds an EMS/SMS message with an optional 8×8 icon (evicts oldest if full).
+    pub fn add_ems(
+        &mut self,
+        folder: SmsFolder,
+        peer: &str,
+        body: &str,
+        ems: EmsIcon,
+        read: bool,
+    ) -> bool {
+        if body.is_empty() && ems == EmsIcon::None {
             return false;
         }
         if self.message_count >= MAX_SMS {
@@ -339,6 +441,7 @@ impl NvStorage {
             folder,
             peer: FixedStr::from_str_trunc(peer),
             body: FixedStr::from_str_trunc(body),
+            ems,
             read,
         };
         self.message_count += 1;
@@ -394,6 +497,10 @@ impl NvStorage {
             duration_secs,
         };
         self.call_log_count = new_len;
+        self.last_call_secs = duration_secs;
+        self.total_call_secs = self
+            .total_call_secs
+            .saturating_add(u32::from(duration_secs));
         true
     }
 
@@ -401,6 +508,34 @@ impl NvStorage {
     #[must_use]
     pub fn call_logs(&self) -> &[CallLogEntry] {
         &self.call_logs[..self.call_log_count]
+    }
+
+    /// Clears all stored call log entries.
+    pub fn clear_call_logs(&mut self) {
+        self.call_log_count = 0;
+    }
+
+    /// Returns duration of the most recent logged call in seconds.
+    #[must_use]
+    pub const fn last_call_secs(&self) -> u16 {
+        self.last_call_secs
+    }
+
+    /// Returns cumulative call duration in seconds.
+    #[must_use]
+    pub const fn total_call_secs(&self) -> u32 {
+        self.total_call_secs
+    }
+
+    /// Returns the user-composed i-Melody string ("My Tone").
+    #[must_use]
+    pub fn custom_melody(&self) -> &str {
+        self.custom_melody.as_str()
+    }
+
+    /// Updates the user-composed i-Melody string ("My Tone").
+    pub fn set_custom_melody(&mut self, melody: &str) {
+        self.custom_melody.set(melody);
     }
 
     /// Returns built-in Quick Notes.

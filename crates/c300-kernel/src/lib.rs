@@ -8,9 +8,85 @@ pub mod storage;
 use c300_hal::{CallState, HardwarePlatform, Key, KeyEvent, KeyKind, RingStyle};
 pub use input::{InputMode, TextInput};
 pub use storage::{
-    CallKind, CallLogEntry, Contact, FixedStr, MAX_CALL_LOG, MAX_CONTACTS, MAX_QUICK_NOTES,
-    MAX_SMS, NvStorage, RINGTONE_PRESETS, SmsFolder, SmsMessage,
+    CallKind, CallLogEntry, Contact, EmsIcon, FixedStr, MAX_CALL_LOG, MAX_CONTACTS,
+    MAX_QUICK_NOTES, MAX_SMS, NvStorage, RINGTONE_PRESETS, SmsFolder, SmsMessage,
 };
+
+/// Selectable Motorola C300 LCD backlight colors.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum BacklightColor {
+    /// Classic C300 green backlight.
+    #[default]
+    Green,
+    /// Cool blue backlight.
+    Blue,
+    /// Warm amber backlight.
+    Amber,
+    /// Crisp white backlight.
+    White,
+}
+
+impl BacklightColor {
+    /// Human-readable label for Settings UI.
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Green => "Green",
+            Self::Blue => "Blue",
+            Self::Amber => "Amber",
+            Self::White => "White",
+        }
+    }
+
+    /// Cycles to the next backlight color.
+    #[must_use]
+    pub const fn next(self) -> Self {
+        match self {
+            Self::Green => Self::Blue,
+            Self::Blue => Self::Amber,
+            Self::Amber => Self::White,
+            Self::White => Self::Green,
+        }
+    }
+}
+
+/// Built-in idle screen monochrome wallpapers.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Wallpaper {
+    /// Plain idle screen.
+    None,
+    /// Motorola wing emblem.
+    #[default]
+    MotoWing,
+    /// Scattered pixel starfield.
+    Starfield,
+    /// Subtle corner grid.
+    Grid,
+}
+
+impl Wallpaper {
+    /// Human-readable label for Settings UI.
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::None => "None",
+            Self::MotoWing => "Moto Wing",
+            Self::Starfield => "Starfield",
+            Self::Grid => "Grid",
+        }
+    }
+
+    /// Cycles to the next wallpaper.
+    #[must_use]
+    pub const fn next(self) -> Self {
+        match self {
+            Self::None => Self::MotoWing,
+            Self::MotoWing => Self::Starfield,
+            Self::Starfield => Self::Grid,
+            Self::Grid => Self::None,
+        }
+    }
+}
 
 /// System power and lock states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,9 +139,20 @@ pub struct Kernel<H: HardwarePlatform> {
     pub ticks: u32,
     /// Pending unlock prompt (`Menu` pressed while locked).
     pub unlock_armed: bool,
+    /// Active LCD backlight color theme.
+    pub backlight_color: BacklightColor,
+    /// Active idle screen wallpaper.
+    pub wallpaper: Wallpaper,
+    /// Whether the 30s idle screensaver is enabled.
+    pub screensaver_enabled: bool,
+    /// Whether the screensaver is currently displayed.
+    pub screensaver_active: bool,
+    /// Whether the alarm clock is currently ringing.
+    pub alarm_ringing: bool,
     /// Transient status toast message.
     pub toast: FixedStr<24>,
     toast_ttl: u8,
+    idle_secs: u16,
 }
 
 impl<H: HardwarePlatform> Kernel<H> {
@@ -79,8 +166,14 @@ impl<H: HardwarePlatform> Kernel<H> {
             alarm: AlarmState::default(),
             ticks: 0,
             unlock_armed: false,
+            backlight_color: BacklightColor::default(),
+            wallpaper: Wallpaper::default(),
+            screensaver_enabled: true,
+            screensaver_active: false,
+            alarm_ringing: false,
             toast: FixedStr::new(),
             toast_ttl: 0,
+            idle_secs: 0,
         }
     }
 
@@ -101,6 +194,27 @@ impl<H: HardwarePlatform> Kernel<H> {
         if self.power == PowerState::Booting && self.ticks >= 2 {
             self.power = PowerState::Idle;
         }
+        let clk = *self.hw.clock();
+        if self.alarm.enabled
+            && !self.alarm_ringing
+            && clk.hour == self.alarm.hour
+            && clk.minute == self.alarm.minute
+            && clk.second == 0
+        {
+            self.alarm_ringing = true;
+            self.hw.audio_mut().buzzer_hz = 880;
+            self.hw.audio_mut().vibra_active = true;
+            self.show_toast("ALARM!", 5);
+        }
+        if self.power == PowerState::Idle && self.screensaver_enabled {
+            self.idle_secs = self.idle_secs.saturating_add(1);
+            if self.idle_secs >= 30 {
+                self.screensaver_active = true;
+            }
+        } else {
+            self.idle_secs = 0;
+            self.screensaver_active = false;
+        }
         if self.toast_ttl > 0 {
             self.toast_ttl -= 1;
             if self.toast_ttl == 0 {
@@ -112,6 +226,17 @@ impl<H: HardwarePlatform> Kernel<H> {
     /// Handles global hardware keys (long `#` ring toggle, keypad lock, `End` hangup).
     /// Returns `true` if the kernel consumed the event.
     pub fn handle_global_key(&mut self, ev: KeyEvent) -> bool {
+        self.idle_secs = 0;
+        self.screensaver_active = false;
+
+        if self.alarm_ringing {
+            self.alarm_ringing = false;
+            self.hw.audio_mut().buzzer_hz = 0;
+            self.hw.audio_mut().vibra_active = false;
+            self.show_toast("Alarm Dismissed", 2);
+            return true;
+        }
+
         if self.power == PowerState::Booting {
             self.power = PowerState::Idle;
             return true;
@@ -206,5 +331,32 @@ mod tests {
         assert!(kernel.handle_global_key(KeyEvent::press(Key::End)));
         assert_eq!(kernel.hw.gsm().call_state, CallState::Idle);
         assert_eq!(kernel.store.call_logs().len(), before + 1);
+    }
+
+    #[test]
+    fn kernel_alarm_triggers_and_dismisses_and_screensaver_activates() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        kernel.tick_second();
+        kernel.tick_second();
+        assert_eq!(kernel.power, PowerState::Idle);
+
+        let clk = *kernel.hw.clock();
+        kernel.alarm.enabled = true;
+        kernel.alarm.hour = clk.hour;
+        kernel.alarm.minute = (clk.minute + 1) % 60;
+
+        for _ in 0..60 {
+            kernel.tick_second();
+        }
+        assert!(kernel.alarm_ringing);
+        assert!(kernel.screensaver_active);
+        assert_eq!(kernel.hw.audio().buzzer_hz, 880);
+        assert!(kernel.hw.audio().vibra_active);
+
+        assert!(kernel.handle_global_key(KeyEvent::press(Key::SoftRight)));
+        assert!(!kernel.alarm_ringing);
+        assert!(!kernel.screensaver_active);
+        assert_eq!(kernel.hw.audio().buzzer_hz, 0);
+        assert!(!kernel.hw.audio().vibra_active);
     }
 }

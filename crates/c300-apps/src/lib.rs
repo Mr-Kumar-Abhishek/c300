@@ -11,8 +11,8 @@ pub mod settings;
 pub mod tools;
 pub mod wap;
 
-use c300_hal::{CallState, Framebuffer, HardwarePlatform, Key, KeyEvent};
-use c300_kernel::{FixedStr, Kernel, PowerState};
+use c300_hal::{CallState, Framebuffer, HardwarePlatform, Key, KeyEvent, KeyKind};
+use c300_kernel::{FixedStr, Kernel, PowerState, Wallpaper};
 use c300_ui::{draw_dialog, draw_header, draw_menu_list, draw_soft_keys, draw_status_bar};
 
 use calls::{CallsApp, render_active_call};
@@ -104,6 +104,10 @@ impl<H: HardwarePlatform> C300Os<H> {
     /// Advances the OS by 1 second.
     pub fn tick_second(&mut self) {
         self.kernel.tick_second();
+        self.tools.tick_second();
+        if self.screen == Screen::Games {
+            self.games.tick_second();
+        }
     }
 
     /// Dispatches a keypad event through the kernel and active app.
@@ -116,6 +120,21 @@ impl<H: HardwarePlatform> C300Os<H> {
         if self.kernel.hw.gsm().call_state != CallState::Idle {
             if matches!(ev.key, Key::Call | Key::SoftLeft) {
                 self.kernel.hw.gsm_mut().connect();
+            }
+            return;
+        }
+
+        if self.screen == Screen::Idle
+            && ev.kind == KeyKind::LongPress
+            && self.dial_buf.is_empty()
+            && let Some(digit) = key_to_speed_dial_digit(ev.key)
+        {
+            if let Some(c) = self.kernel.store.find_speed_dial(digit) {
+                let num = c.number;
+                self.kernel.hw.gsm_mut().dial(num.as_str());
+                self.kernel.show_toast("Speed Dial", 2);
+            } else {
+                self.kernel.show_toast("No Speed Dial", 2);
             }
             return;
         }
@@ -308,6 +327,44 @@ impl<H: HardwarePlatform> C300Os<H> {
             return;
         }
 
+        if self.kernel.screensaver_active {
+            let x_off = ((self.kernel.ticks * 7) % 44) as usize + 6;
+            let y_off = ((self.kernel.ticks * 3) % 18) as usize + 16;
+            fb.draw_str(x_off, y_off, "C300", true);
+            let clk = self.kernel.hw.clock();
+            let mut time_buf = FixedStr::<8>::new();
+            time_buf.push(char::from(b'0' + (clk.hour / 10) % 10));
+            time_buf.push(char::from(b'0' + (clk.hour % 10)));
+            time_buf.push(':');
+            time_buf.push(char::from(b'0' + (clk.minute / 10) % 10));
+            time_buf.push(char::from(b'0' + (clk.minute % 10)));
+            fb.draw_str(x_off, y_off + 10, time_buf.as_str(), true);
+            return;
+        }
+
+        match self.kernel.wallpaper {
+            Wallpaper::None => {}
+            Wallpaper::MotoWing => {
+                const MOTO_WING: [u8; 8] = [0x3C, 0x42, 0xA5, 0xDB, 0x99, 0x81, 0x42, 0x3C];
+                fb.draw_bitmap_8x8(8, 16, &MOTO_WING, true);
+            }
+            Wallpaper::Starfield => {
+                for &(px, py) in &[
+                    (6, 15),
+                    (14, 22),
+                    (86, 16),
+                    (90, 28),
+                    (10, 42),
+                    (84, 44),
+                ] {
+                    fb.set_pixel(px, py, true);
+                }
+            }
+            Wallpaper::Grid => {
+                fb.draw_rect(2, 13, 94, 38, true);
+            }
+        }
+
         fb.draw_str(24, 16, self.kernel.hw.gsm().operator, true);
         let clk = self.kernel.hw.clock();
         let mut time_buf = FixedStr::<8>::new();
@@ -323,6 +380,21 @@ impl<H: HardwarePlatform> C300Os<H> {
         } else {
             draw_soft_keys(fb, "Msg", "Menu", "Names");
         }
+    }
+}
+
+const fn key_to_speed_dial_digit(key: Key) -> Option<u8> {
+    match key {
+        Key::Digit1 => Some(1),
+        Key::Digit2 => Some(2),
+        Key::Digit3 => Some(3),
+        Key::Digit4 => Some(4),
+        Key::Digit5 => Some(5),
+        Key::Digit6 => Some(6),
+        Key::Digit7 => Some(7),
+        Key::Digit8 => Some(8),
+        Key::Digit9 => Some(9),
+        _ => None,
     }
 }
 
@@ -349,5 +421,15 @@ mod tests {
                 .iter()
                 .any(|&b| b != 0)
         );
+    }
+
+    #[test]
+    fn idle_long_press_speed_dial_dials_contact() {
+        let mut os = C300Os::new(VirtualHardware::default());
+        os.tick_second();
+        os.tick_second();
+        os.handle_key(KeyEvent::long_press(Key::Digit2));
+        assert_eq!(os.kernel.hw.gsm().call_state, CallState::Dialing);
+        assert_eq!(os.kernel.hw.gsm().active_number(), "+919800012345");
     }
 }

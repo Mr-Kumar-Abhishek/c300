@@ -36,12 +36,12 @@ impl SettingsApp {
             SettingsView::Menu => match key {
                 Key::Up => {
                     self.selected = if self.selected == 0 {
-                        3
+                        6
                     } else {
                         self.selected - 1
                     }
                 }
-                Key::Down => self.selected = (self.selected + 1) % 4,
+                Key::Down => self.selected = (self.selected + 1) % 7,
                 Key::SoftLeft | Key::Menu => match self.selected {
                     0 => {
                         kernel.power = PowerState::KeyLocked;
@@ -57,6 +57,25 @@ impl SettingsApp {
                         let next = (kernel.hw.contrast() + 2) % 16;
                         kernel.hw.set_contrast(next);
                         kernel.show_toast("Contrast Set", 2);
+                    }
+                    3 => {
+                        kernel.backlight_color = kernel.backlight_color.next();
+                        kernel.show_toast(kernel.backlight_color.label(), 2);
+                    }
+                    4 => {
+                        kernel.wallpaper = kernel.wallpaper.next();
+                        kernel.show_toast(kernel.wallpaper.label(), 2);
+                    }
+                    5 => {
+                        kernel.screensaver_enabled = !kernel.screensaver_enabled;
+                        kernel.show_toast(
+                            if kernel.screensaver_enabled {
+                                "Saver: ON"
+                            } else {
+                                "Saver: OFF"
+                            },
+                            2,
+                        );
                     }
                     _ => self.view = SettingsView::PhoneStatus,
                 },
@@ -83,6 +102,9 @@ impl SettingsApp {
                         "Lock Keypad",
                         "Toggle Backlight",
                         "Contrast Level",
+                        "Backlight Color",
+                        "Wallpaper",
+                        "Screensaver",
                         "Phone Status",
                     ],
                     self.selected,
@@ -137,7 +159,20 @@ mod tests {
         assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
         assert_eq!(kernel.hw.contrast(), 10);
 
-        // Phone Status (item 3)
+        // Backlight color (item 3)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+
+        // Wallpaper (item 4)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+
+        // Screensaver (item 5)
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert!(!kernel.screensaver_enabled);
+
+        // Phone Status (item 6)
         assert!(!app.handle_key(&mut kernel, Key::Down));
         assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
         assert_eq!(app.view, SettingsView::PhoneStatus);

@@ -9,11 +9,11 @@ A `#![no_std]` Rust operating system and interactive terminal/WebAssembly simula
 
 - **CPU Architecture:** **ARM7TDMI** (32-bit ARMv4T / 16-bit Thumbv4T core, Motorola Neptune GSM baseband)
 - **Display:** 98×64 1-bit monochrome graphic LCD (`784`-byte framebuffer + 5×7 bitmap font)
-- **Memory & Storage:** Zero-heap `#![no_std]` fixed-capacity NV storage (100-entry Phonebook, SMS Inbox/Outbox, Recent Calls, Quick Notes)
+- **Memory & Storage:** Zero-heap `#![no_std]` fixed-capacity NV storage (100-entry Phonebook with speed dial `1..=9`, SMS/EMS Inbox/Outbox, Recent Calls with call timers, Quick Notes, and custom "My Tone" i-Melody)
 - **Text Entry:** Multi-tap (`abc`) and Motorola **iTAP** predictive text engine
 - **Radio & Battery:** Dual-band GSM 900/1800 state machine, Mini-SIM status, 600 mAh Li-Ion battery model
-- **Audio & Alerts:** Ring Styles (`Loud`, `Soft`, `Vibrate`, `Vibe & Ring`, `Silent`), VibraCall, and i-Melody parser
-- **Built-in Apps:** Phonebook, Recent Calls, Messages, Ring Styles, Games (*Numbers* & *Answer*), Tools (Calculator, Alarm, Date & Time), WAP 2.0 microbrowser, Settings
+- **Audio & Alerts:** Ring Styles (`Loud`, `Soft`, `Vibrate`, `Vibe & Ring`, `Silent`), VibraCall, i-Melody parser, and built-in **My Tone** ringtone composer
+- **Built-in Apps:** Phonebook (speed dial `1..=9`), Recent Calls (Dialed/Received/Missed filters & Call Timers), Messages (SMS + 8×8 EMS icon attachments), Ring Styles + Composer, Games (*Numbers*, *Answer*, *Snake*, *Paddle*), Tools (Calculator, Alarm Clock with active ringing, Stopwatch with lap, Currency Converter, Date & Time), WAP 2.0 microbrowser, Settings (Keypad Lock, Backlight toggle & color theme, Contrast, Idle Wallpapers & 30s Screensaver, Phone Status)
 
 ## Workspace Crates
 

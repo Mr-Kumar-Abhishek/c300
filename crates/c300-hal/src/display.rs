@@ -113,6 +113,17 @@ impl Framebuffer {
         }
     }
 
+    /// Draws an MSB-first 8×8 monochrome bitmap sprite at `(x, y)`.
+    pub fn draw_bitmap_8x8(&mut self, x: usize, y: usize, rows: &[u8; 8], on: bool) {
+        for (dy, &row_bits) in rows.iter().enumerate() {
+            for dx in 0..8 {
+                if (row_bits >> (7 - dx)) & 1 != 0 {
+                    self.set_pixel(x + dx, y + dy, on);
+                }
+            }
+        }
+    }
+
     /// Draws a single 5×7 ASCII glyph at `(x, y)` and returns the advance width (`6`).
     pub fn draw_char(&mut self, x: usize, y: usize, ch: char, on: bool) -> usize {
         let glyph = glyph_5x7(ch);
@@ -264,5 +275,19 @@ mod tests {
         let mut fb = Framebuffer::new();
         fb.draw_str(0, 0, "C300", true);
         assert!(fb.as_bytes().iter().any(|&b| b != 0));
+    }
+
+    #[test]
+    fn draw_bitmap_8x8_sets_expected_pixels() {
+        let mut fb = Framebuffer::new();
+        let sprite = [0x81, 0x42, 0x00, 0x00, 0x00, 0x00, 0x42, 0x81];
+        fb.draw_bitmap_8x8(4, 8, &sprite, true);
+        assert!(fb.get_pixel(4, 8));
+        assert!(fb.get_pixel(11, 8));
+        assert!(!fb.get_pixel(5, 8));
+        assert!(fb.get_pixel(5, 9));
+        assert!(fb.get_pixel(10, 9));
+        assert!(fb.get_pixel(4, 15));
+        assert!(fb.get_pixel(11, 15));
     }
 }

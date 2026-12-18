@@ -100,6 +100,21 @@ impl PhonebookApp {
                     }
                     self.view = PhonebookView::List;
                 }
+                Key::Digit1
+                | Key::Digit2
+                | Key::Digit3
+                | Key::Digit4
+                | Key::Digit5
+                | Key::Digit6
+                | Key::Digit7
+                | Key::Digit8
+                | Key::Digit9 => {
+                    if let Some(d) = key_digit(key)
+                        && kernel.store.set_contact_speed_dial(self.selected, d)
+                    {
+                        kernel.show_toast("Speed Dial Set", 2);
+                    }
+                }
                 Key::SoftRight | Key::End => self.view = PhonebookView::List,
                 _ => {}
             },
@@ -185,6 +200,21 @@ impl PhonebookApp {
 }
 
 
+const fn key_digit(key: Key) -> Option<u8> {
+    match key {
+        Key::Digit1 => Some(1),
+        Key::Digit2 => Some(2),
+        Key::Digit3 => Some(3),
+        Key::Digit4 => Some(4),
+        Key::Digit5 => Some(5),
+        Key::Digit6 => Some(6),
+        Key::Digit7 => Some(7),
+        Key::Digit8 => Some(8),
+        Key::Digit9 => Some(9),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -209,5 +239,16 @@ mod tests {
         app.reset();
         assert_eq!(app.view, PhonebookView::List);
         assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+
+    #[test]
+    fn phonebook_detail_assigns_speed_dial() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = PhonebookApp::default();
+
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, PhonebookView::Detail);
+        assert!(!app.handle_key(&mut kernel, Key::Digit5));
+        assert_eq!(kernel.store.contacts()[0].speed_dial, 5);
     }
 }

@@ -1,7 +1,7 @@
 //! Messages application (Inbox, Outbox, Compose with Multi-tap/iTAP, Quick Notes).
 
 use c300_hal::{Framebuffer, HardwarePlatform, Key};
-use c300_kernel::{FixedStr, InputMode, Kernel, SmsFolder, TextInput};
+use c300_kernel::{EmsIcon, FixedStr, InputMode, Kernel, SmsFolder, TextInput};
 use c300_ui::{draw_header, draw_menu_list, draw_soft_keys};
 
 /// Messages sub-screens.
@@ -28,6 +28,7 @@ pub struct MessagesApp {
     pub selected: usize,
     read_index: usize,
     composer: TextInput<160>,
+    ems: EmsIcon,
 }
 
 impl Default for MessagesApp {
@@ -37,6 +38,7 @@ impl Default for MessagesApp {
             selected: 0,
             read_index: 0,
             composer: TextInput::new(InputMode::ITap),
+            ems: EmsIcon::None,
         }
     }
 }
@@ -67,6 +69,7 @@ impl MessagesApp {
                     }
                     1 => {
                         self.composer.clear();
+                        self.ems = EmsIcon::None;
                         self.view = MessagesView::Compose;
                     }
                     2 => {
@@ -136,13 +139,18 @@ impl MessagesApp {
                 _ => {}
             },
             MessagesView::Compose => match key {
+                Key::Star => {
+                    self.ems = self.ems.next();
+                    kernel.show_toast(self.ems.label(), 2);
+                }
                 Key::SoftLeft | Key::Menu => {
                     self.composer.commit_itap();
-                    if !self.composer.buffer.is_empty() {
-                        kernel.store.add_sms(
+                    if !self.composer.buffer.is_empty() || self.ems != EmsIcon::None {
+                        kernel.store.add_ems(
                             SmsFolder::Outbox,
                             "Abhishek",
                             self.composer.buffer.as_str(),
+                            self.ems,
                             true,
                         );
                         kernel.show_toast("SMS Sent!", 2);
@@ -228,6 +236,9 @@ impl MessagesApp {
                 draw_header(fb, "Read SMS");
                 if let Some(m) = kernel.store.messages().get(self.read_index) {
                     fb.draw_str(2, 20, m.peer.as_str(), true);
+                    if let Some(bmp) = m.ems.bitmap() {
+                        fb.draw_bitmap_8x8(84, 20, bmp, true);
+                    }
                     let body = m.body.as_str();
                     let line1 = &body[..body.len().min(15)];
                     fb.draw_str(2, 31, line1, true);
@@ -255,8 +266,10 @@ impl MessagesApp {
                         p.push(ch);
                     }
                     fb.draw_str(2, 40, p.as_str(), true);
+                } else if self.ems != EmsIcon::None {
+                    fb.draw_str(2, 40, self.ems.label(), true);
                 }
-                draw_soft_keys(fb, "Send", "#Mode", "Back");
+                draw_soft_keys(fb, "Send", "*:EMS", "Back");
             }
             MessagesView::QuickNotes => {
                 draw_header(fb, "Quick Notes");
@@ -320,5 +333,36 @@ mod tests {
         app.reset();
         assert_eq!(app.view, MessagesView::Menu);
         assert!(app.handle_key(&mut kernel, Key::SoftRight));
+    }
+
+    #[test]
+    fn messages_app_attaches_ems_and_renders_bitmap() {
+        let mut kernel = Kernel::new(VirtualHardware::default());
+        let mut app = MessagesApp::default();
+        let mut fb = Framebuffer::new();
+
+        // Enter Compose
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, MessagesView::Compose);
+
+        // Cycle EMS to Smiley and send
+        assert!(!app.handle_key(&mut kernel, Key::Star));
+        assert_eq!(app.ems, EmsIcon::Smiley);
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, MessagesView::Menu);
+
+        let last = kernel.store.messages().last().unwrap();
+        assert_eq!(last.ems, EmsIcon::Smiley);
+
+        // Open Outbox and read newest message
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert!(!app.handle_key(&mut kernel, Key::Down));
+        assert!(!app.handle_key(&mut kernel, Key::SoftLeft));
+        assert_eq!(app.view, MessagesView::Read);
+        app.render(&kernel, &mut fb);
+        assert!(fb.get_pixel(86, 20));
     }
 }
