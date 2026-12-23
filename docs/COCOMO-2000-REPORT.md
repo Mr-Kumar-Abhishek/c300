@@ -118,3 +118,36 @@ $$T_{\text{dev}} = 3.67 \cdot E^{0.28 + 0.2 \cdot (B - 0.91)} \quad [\text{Calen
 | **M5 — WASM & GitHub Pages** | `c300-wasm` + `web/` figure-8 Motorola C300 handset, 3× LCD, contrast, `gh-pages` branch | 1 unit test + live headless Chromium verified | **100%** |
 | **M6 — ARM7TDMI CI & Docs** | `armv4t-none-eabi` + `thumbv4t-none-eabi` bare-metal CI + `COCOMO-2000-REPORT.md` | `CI` & `Pages` workflows green | **100%** |
 | **Overall Project Completion** | **6 / 6 Milestones · 3.787 KSLOC · 25 / 25 TDD Tests Passing** | **All checks green** | **100%** |
+
+<!-- BEGIN_BRAIN_DATA_ADDENDUM -->
+
+---
+
+## Antigravity Brain Data & AI Session Telemetry (`COCOMO II.2000 AI-Tools Calibrated Addendum`)
+
+> Measured from `/home/userland/.gemini/antigravity-cli/brain` across **7** attributed AI session(s) and enriched via `gh` for `Mr-Kumar-Abhishek/c300`.
+
+| Metric | Value |
+| :--- | ---: |
+| **GitHub Repository (`gh`)** | [`Mr-Kumar-Abhishek/c300`](https://github.com/Mr-Kumar-Abhishek/c300) (Public, `1,963 KB` on GitHub) |
+| **Primary Language (`gh`)** | `Rust` |
+| **Attributed AI Sessions** | **7** |
+| **Deduplicated Brain Data** | **2.34 MB** (`2,393.3 KB`) |
+| **Raw Brain On-Disk Footprint** | 5.33 MB (`5,462.1 KB`) |
+| **Estimated AI Tokens (`chars / 4`)** | **174,672** tokens |
+| **Recorded Tool Calls** | 0 |
+| **Brain Density (`KB / Code SLOC`)** | `0.46 KB/SLOC` (`33.6 tokens/SLOC`) |
+| **Brain-to-GitHub Repo Size Ratio** | `1.22x` |
+| **COCOMO II.2000 AI-Tools Calibrated Cost** | **$33,194** (`28,21,466 INR`, `2.95 PM`) |
+| **Brain-Weighted Pro LLM Allocation (2.75% share)** | **$10** (`824 INR`) |
+
+### Brain Data Category Breakdown (Deduplicated)
+
+| Brain Category | Size (KB) | Size (MB) | Share |
+| :--- | ---: | ---: | ---: |
+| Transcripts (`transcript_full.jsonl`) | 1,205.4 KB | 1.18 MB | 50.4% |
+| Steps, Tasks & Messages | 727.7 KB | 0.71 MB | 30.4% |
+| Scratch Scripts (`scratch/`) | 459.6 KB | 0.45 MB | 19.2% |
+| Artifacts & Media (`.md`, `.png`, `.jpg`) | 0.6 KB | 0.00 MB | 0.0% |
+
+<!-- END_BRAIN_DATA_ADDENDUM -->
