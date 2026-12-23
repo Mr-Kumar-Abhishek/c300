@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FB_BYTES","LCD_HEIGHT","LCD_WIDTH"],"struct":["Framebuffer"]};

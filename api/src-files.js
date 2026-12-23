@@ -1,0 +1,2 @@
+createSrcSidebar('[["c300_apps",["",[],["calls.rs","games.rs","lib.rs","messages.rs","phonebook.rs","ringstyles.rs","settings.rs","tools.rs","wap.rs"]]],["c300_hal",["",[],["audio.rs","display.rs","gsm.rs","keypad.rs","lib.rs"]]],["c300_kernel",["",[],["input.rs","lib.rs","storage.rs"]]],["c300_sim",["",[],["main.rs"]]],["c300_ui",["",[],["lib.rs"]]],["c300_wasm",["",[],["lib.rs"]]]]');
+//{"start":19,"fragment_lengths":[133,77,59,33,31,33]}

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_CALL_LOG","MAX_CONTACTS","MAX_QUICK_NOTES","MAX_SMS","RINGTONE_PRESETS"],"enum":["CallKind","EmsIcon","SmsFolder"],"struct":["CallLogEntry","Contact","FixedStr","NvStorage","RingtonePreset","SmsMessage"]};
