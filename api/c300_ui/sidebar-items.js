@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SOFT_KEY_Y","STATUS_BAR_H"],"fn":["draw_dialog","draw_header","draw_menu_list","draw_soft_keys","draw_status_bar"]};

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!DOCTYPE wml PUBLIC "-//WAPFORUM//DTD WML 1.1//EN" "http://www.wapforum.org/DTD/wml_1.1.xml">
+<wml>
+  <card id="main" title="Motorola C300 OS">
+    <p>
+      <b>Motorola C300 Rust OS</b><br/>
+      ARM7TDMI #![no_std] OS<br/>
+      98x64 Mono LCD, iTAP, WAP 2.0<br/>
+      SLOC: 3,787<br/>
+      <a href="#cocomo">COCOMO USD</a><br/>
+      <a href="index.html">HTML Emulator</a>
+    </p>
+  </card>
+  <card id="cocomo" title="COCOMO USD">
+    <p>
+      <b>C300 Cost (USD)</b><br/>
+      Nominal: $143,129 (12.71 PM)<br/>
+      Classical: $60,184 (5.35 PM)<br/>
+      Organic: $109,358 (9.71 PM)<br/>
+      <a href="#main">Back</a>
+    </p>
+  </card>
+</wml>
