@@ -6,6 +6,8 @@
   <meta name="HandheldFriendly" content="true" />
   <meta name="MobileOptimized" content="width" />
   <link rel="alternate" type="text/vnd.wap.wml" href="index.wml" title="WAP 1.1 WML Deck" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
   <title>Motorola C300 — Rust no_std OS</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -131,10 +133,12 @@
       </ul>
       <div class="links">
         <a href="cocomo.html">COCOMO II.2000 Report</a>
+        <a href="html4.html">HTML 4.01</a>
+        <a href="html3.html">HTML 3.2</a>
         <a href="index.wml">WAP 1.1 (WML)</a>
         <a href="api/c300_apps/index.html">Rust API Docs</a>
-        <a href="https://github.com/Mr-Kumar-Abhishek/c300" target="_blank" rel="noopener">GitHub Repo</a>
-        <a href="https://www.manualslib.com/manual/354781/Motorola-C300.html" target="_blank" rel="noopener">C300 Manual</a>
+        <a href="https://github.com/Mr-Kumar-Abhishek/c300" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="https://www.manualslib.com/manual/354781/Motorola-C300.html" target="_blank" rel="noopener noreferrer">C300 Manual</a>
         <a href="LICENSE">GPL-2.0 License</a>
       </div>
     </aside>

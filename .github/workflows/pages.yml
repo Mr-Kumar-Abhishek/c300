@@ -39,6 +39,24 @@ jobs:
           test -s site/cocomo.html
           test -s site/COCOMO-2000-REPORT.md
           test -s site/pkg/c300_wasm.wasm
+      - name: Install text browsers (lynx, links, elinks, w3m, w3m-img)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends lynx links elinks w3m w3m-img
+      - name: Timed text-browser & WML verification
+        run: |
+          START_TS=$(date +%s)
+          command -v lynx links elinks w3m
+          test -x /usr/lib/w3m/w3mimgdisplay || find /usr/lib -name w3mimgdisplay | grep -q w3mimgdisplay
+          for f in site/index.html site/cocomo.html site/html4.html site/html3.html; do
+            T0=$(date +%s%3N)
+            lynx -dump -nolist -width=80 "$f" | head -n 5
+            links -dump -width 80 "$f" | head -n 5
+            elinks -dump -dump-width 80 -no-references "$f" | head -n 5
+            w3m -dump -cols 80 "$f" | head -n 5
+            T1=$(date +%s%3N)
+            echo "Verified $f in $((T1 - T0)) ms"
+          done
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('site/index.wml')"
+          echo "Total text-browser verification time: $(($(date +%s) - START_TS))s"
       - name: Deploy site to gh-pages branch
         shell: bash
         env:
